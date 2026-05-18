@@ -1,0 +1,28 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="shardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="30%" stop-color="#B3E5FC"/>
+<stop offset="70%" stop-color="#03A9F4"/>
+<stop offset="100%" stop-color="#01579B"/>
+</linearGradient>
+</defs>
+<ellipse cx="200" cy="200" rx="120" ry="180" fill="#03A9F4" opacity="0.15"/>
+<polygon points="200,30 260,200 200,370 140,200" fill="url(#shardGrad)" stroke="#01579B" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="200,30 230,200 200,370" fill="#B3E5FC" opacity="0.8"/>
+<polygon points="200,30 215,200 200,370" fill="#FFFFFF" opacity="0.7"/>
+<line x1="200" y1="30" x2="200" y2="370" stroke="#FFFFFF" stroke-width="2" opacity="0.9"/>
+<line x1="140" y1="200" x2="200" y2="200" stroke="#01579B" stroke-width="2.5"/>
+<line x1="260" y1="200" x2="200" y2="200" stroke="#01579B" stroke-width="2.5"/>
+<polygon points="200,40 205,180 200,80" fill="#FFFFFF"/>
+<polygon points="85,140 115,105 105,160" fill="url(#shardGrad)" stroke="#01579B" stroke-width="2"/>
+<polygon points="95,128 108,115 102,148" fill="#FFFFFF" opacity="0.7"/>
+<polygon points="315,260 285,295 295,240" fill="url(#shardGrad)" stroke="#01579B" stroke-width="2"/>
+<polygon points="305,272 292,285 298,252" fill="#FFFFFF" opacity="0.7"/>
+<polygon points="90,280 70,310 110,290" fill="url(#shardGrad)" stroke="#01579B" stroke-width="2"/>
+<polygon points="310,130 330,100 290,120" fill="url(#shardGrad)" stroke="#01579B" stroke-width="2"/>
+<circle cx="60" cy="200" r="3" fill="#FFFFFF"/>
+<circle cx="340" cy="200" r="3" fill="#FFFFFF"/>
+<circle cx="125" cy="80" r="2" fill="#B3E5FC"/>
+<circle cx="275" cy="320" r="2" fill="#B3E5FC"/>
+</svg>

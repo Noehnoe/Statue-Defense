@@ -1,0 +1,45 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="orbGrad2" cx="50%" cy="45%" r="50%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="30%" stop-color="#E1F5FE"/>
+<stop offset="60%" stop-color="#4FC3F7"/>
+<stop offset="90%" stop-color="#0277BD"/>
+<stop offset="100%" stop-color="#01579B"/>
+</radialGradient>
+</defs>
+<circle cx="200" cy="200" r="170" fill="#4FC3F7" opacity="0.15"/>
+<circle cx="200" cy="200" r="140" fill="#81D4FA" opacity="0.2"/>
+<circle cx="200" cy="200" r="115" fill="#B3E5FC" opacity="0.3"/>
+<polyline points="200,200 230,160 215,150 245,120 235,108 270,80" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200,200 230,160 215,150 245,120 235,108 270,80" fill="none" stroke="#FFFF00" stroke-width="1.5" stroke-linecap="round"/>
+<polyline points="200,200 170,160 185,150 155,120 165,108 130,80" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200,200 170,160 185,150 155,120 165,108 130,80" fill="none" stroke="#FFFF00" stroke-width="1.5" stroke-linecap="round"/>
+<polyline points="200,200 240,220 230,235 265,250 255,265 290,280" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200,200 240,220 230,235 265,250 255,265 290,280" fill="none" stroke="#FFFF00" stroke-width="1.5" stroke-linecap="round"/>
+<polyline points="200,200 160,220 170,235 135,250 145,265 110,280" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200,200 160,220 170,235 135,250 145,265 110,280" fill="none" stroke="#FFFF00" stroke-width="1.5" stroke-linecap="round"/>
+<polyline points="200,200 250,200 240,210 285,210 275,220 320,220" fill="none" stroke="#81D4FA" stroke-width="3" stroke-linecap="round"/>
+<polyline points="200,200 150,200 160,190 115,190 125,180 80,180" fill="none" stroke="#81D4FA" stroke-width="3" stroke-linecap="round"/>
+<polyline points="200,200 200,150 210,160 210,115 220,125 220,80" fill="none" stroke="#81D4FA" stroke-width="3" stroke-linecap="round"/>
+<polyline points="200,200 200,250 190,240 190,285 180,275 180,320" fill="none" stroke="#81D4FA" stroke-width="3" stroke-linecap="round"/>
+<circle cx="200" cy="200" r="80" fill="url(#orbGrad2)" stroke="#FFFFFF" stroke-width="3"/>
+<polyline points="170,175 185,195 175,200 195,215 188,225 205,235" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="225,170 215,185 225,190 210,205 220,215 205,225" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175,215 195,210 188,225 210,220" fill="none" stroke="#E1F5FE" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="200" cy="200" r="25" fill="#FFFFFF" opacity="0.95"/>
+<circle cx="200" cy="200" r="15" fill="#FFFFFF"/>
+<ellipse cx="180" cy="180" rx="15" ry="10" fill="#FFFFFF" opacity="0.8"/>
+<circle cx="290" cy="150" r="4" fill="#FFFFFF"/>
+<circle cx="110" cy="150" r="4" fill="#FFFFFF"/>
+<circle cx="290" cy="250" r="4" fill="#FFFFFF"/>
+<circle cx="110" cy="250" r="4" fill="#FFFFFF"/>
+<circle cx="200" cy="90" r="3" fill="#81D4FA"/>
+<circle cx="200" cy="310" r="3" fill="#81D4FA"/>
+<circle cx="320" cy="200" r="3" fill="#81D4FA"/>
+<circle cx="80" cy="200" r="3" fill="#81D4FA"/>
+<circle cx="260" cy="110" r="2" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="140" cy="110" r="2" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="260" cy="290" r="2" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="140" cy="290" r="2" fill="#FFFFFF" opacity="0.9"/>
+</svg>

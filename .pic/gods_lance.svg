@@ -1,0 +1,81 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="divineGlow2" cx="50%" cy="30%" r="60%">
+<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+<stop offset="40%" stop-color="#FFF8DC" stop-opacity="0.3"/>
+<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="lanceShaft" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#8B9DC3"/>
+<stop offset="50%" stop-color="#FFFFFF"/>
+<stop offset="100%" stop-color="#5B6E8F"/>
+</linearGradient>
+<linearGradient id="lanceTip" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#A0A0A0"/>
+<stop offset="50%" stop-color="#FFFFFF"/>
+<stop offset="100%" stop-color="#A0A0A0"/>
+</linearGradient>
+</defs>
+<ellipse cx="200" cy="200" rx="180" ry="200" fill="url(#divineGlow2)"/>
+<circle cx="200" cy="85" r="70" fill="#FFFFFF" opacity="0.3"/>
+<circle cx="200" cy="85" r="45" fill="#FFFFFF" opacity="0.4"/>
+<circle cx="200" cy="85" r="25" fill="#FFFFFF" opacity="0.5"/>
+<polygon points="200,20 192,150 208,150" fill="url(#lanceTip)" stroke="#5B6E8F" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="200,30 196,140 204,140" fill="#FFFFFF"/>
+<polygon points="200,35 198,130 202,130" fill="#FFFFFF" opacity="0.9"/>
+<polygon points="200,20 198,55 202,55" fill="#FFFFFF"/>
+<polygon points="185,148 215,148 210,170 190,170" fill="#FFD700" stroke="#5A4500" stroke-width="2.5"/>
+<polygon points="188,151 212,151 209,165 191,165" fill="#FFFFFF" opacity="0.8"/>
+<rect x="192" y="170" width="16" height="185" fill="url(#lanceShaft)" stroke="#5B6E8F" stroke-width="2"/>
+<rect x="196" y="170" width="4" height="185" fill="#FFFFFF"/>
+<rect x="188" y="230" width="24" height="6" fill="#FFD700" stroke="#5A4500" stroke-width="1.5"/>
+<rect x="188" y="260" width="24" height="6" fill="#FFD700" stroke="#5A4500" stroke-width="1.5"/>
+<rect x="188" y="290" width="24" height="6" fill="#FFD700" stroke="#5A4500" stroke-width="1.5"/>
+<rect x="184" y="355" width="32" height="22" fill="#FFD700" stroke="#5A4500" stroke-width="2.5" rx="2"/>
+<rect x="187" y="358" width="26" height="4" fill="#FFFFFF"/>
+<circle cx="200" cy="377" r="6" fill="#FFFFFF"/>
+<g transform="translate(110,70)">
+<polygon points="0,-16 4,-4 16,0 4,4 0,16 -4,4 -16,0 -4,-4" fill="#FFD700" stroke="#FFA500" stroke-width="1.5"/>
+<polygon points="0,-10 2,-2 10,0 2,2 0,10 -2,2 -10,0 -2,-2" fill="#FFFFFF"/>
+<circle cx="0" cy="0" r="3" fill="#FFFFFF"/>
+</g>
+<g transform="translate(290,60)">
+<polygon points="0,-18 5,-5 18,0 5,5 0,18 -5,5 -18,0 -5,-5" fill="#FFD700" stroke="#FFA500" stroke-width="1.5"/>
+<polygon points="0,-12 3,-3 12,0 3,3 0,12 -3,3 -12,0 -3,-3" fill="#FFFFFF"/>
+<circle cx="0" cy="0" r="3" fill="#FFFFFF"/>
+</g>
+<g transform="translate(80,180)">
+<polygon points="0,-10 2.5,-2.5 10,0 2.5,2.5 0,10 -2.5,2.5 -10,0 -2.5,-2.5" fill="#FFD700"/>
+<polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5" fill="#FFFFFF"/>
+</g>
+<g transform="translate(320,170)">
+<polygon points="0,-11 3,-3 11,0 3,3 0,11 -3,3 -11,0 -3,-3" fill="#FFD700"/>
+<polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5" fill="#FFFFFF"/>
+</g>
+<g transform="translate(140,140)">
+<polygon points="0,-8 2,-2 8,0 2,2 0,8 -2,2 -8,0 -2,-2" fill="#FFD700"/>
+<circle cx="0" cy="0" r="2" fill="#FFFFFF"/>
+</g>
+<g transform="translate(260,130)">
+<polygon points="0,-8 2,-2 8,0 2,2 0,8 -2,2 -8,0 -2,-2" fill="#FFD700"/>
+<circle cx="0" cy="0" r="2" fill="#FFFFFF"/>
+</g>
+<g transform="translate(150,260)">
+<polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5" fill="#FFD700" opacity="0.9"/>
+</g>
+<g transform="translate(255,280)">
+<polygon points="0,-6 1.5,-1.5 6,0 1.5,1.5 0,6 -1.5,1.5 -6,0 -1.5,-1.5" fill="#FFD700" opacity="0.9"/>
+</g>
+<g transform="translate(100,300)">
+<polygon points="0,-5 1.2,-1.2 5,0 1.2,1.2 0,5 -1.2,1.2 -5,0 -1.2,-1.2" fill="#FFD700" opacity="0.8"/>
+</g>
+<g transform="translate(310,310)">
+<polygon points="0,-5 1.2,-1.2 5,0 1.2,1.2 0,5 -1.2,1.2 -5,0 -1.2,-1.2" fill="#FFD700" opacity="0.8"/>
+</g>
+<circle cx="170" cy="100" r="2.5" fill="#FFFFFF"/>
+<circle cx="230" cy="105" r="2.5" fill="#FFFFFF"/>
+<circle cx="120" cy="220" r="2.5" fill="#FFFFFF"/>
+<circle cx="285" cy="220" r="2.5" fill="#FFFFFF"/>
+<circle cx="160" cy="320" r="2" fill="#FFFFFF" opacity="0.8"/>
+<circle cx="240" cy="325" r="2" fill="#FFFFFF" opacity="0.8"/>
+</svg>

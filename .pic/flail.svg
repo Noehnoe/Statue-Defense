@@ -1,0 +1,50 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="ballGrad" cx="40%" cy="40%" r="60%">
+<stop offset="0%" stop-color="#8B9DC3"/>
+<stop offset="50%" stop-color="#5B6E8F"/>
+<stop offset="100%" stop-color="#2C3E50"/>
+</radialGradient>
+<linearGradient id="flailHandle" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#3D1F08"/>
+<stop offset="50%" stop-color="#8B4513"/>
+<stop offset="100%" stop-color="#3D1F08"/>
+</linearGradient>
+</defs>
+<circle cx="290" cy="135" r="90" fill="#DC143C" opacity="0.1"/>
+<g transform="rotate(-25 120 330)">
+<rect x="60" y="320" width="120" height="22" fill="url(#flailHandle)" stroke="#1A0A04" stroke-width="2.5" rx="4"/>
+<line x1="65" y1="325" x2="175" y2="325" stroke="#A0522D" stroke-width="1.5"/>
+<rect x="55" y="316" width="15" height="30" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<rect x="170" y="316" width="15" height="30" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+</g>
+<circle cx="75" cy="345" r="14" fill="#FFD700" stroke="#5A4500" stroke-width="2.5"/>
+<circle cx="73" cy="343" r="5" fill="#FFFFFF" opacity="0.6"/>
+<g fill="none" stroke="#8B9DC3" stroke-width="5">
+<circle cx="170" cy="270" r="9"/>
+<circle cx="195" cy="240" r="9"/>
+<circle cx="220" cy="210" r="9"/>
+<circle cx="245" cy="180" r="9"/>
+</g>
+<g fill="none" stroke="#E8F0FF" stroke-width="2">
+<circle cx="170" cy="270" r="9"/>
+<circle cx="195" cy="240" r="9"/>
+<circle cx="220" cy="210" r="9"/>
+<circle cx="245" cy="180" r="9"/>
+</g>
+<g fill="#5B6E8F">
+<polygon points="290,70 280,100 300,100"/>
+<polygon points="290,200 280,170 300,170"/>
+<polygon points="225,135 255,125 255,145"/>
+<polygon points="355,135 325,125 325,145"/>
+<polygon points="245,90 262,108 250,118"/>
+<polygon points="335,90 318,108 330,118"/>
+<polygon points="245,180 262,162 250,152"/>
+<polygon points="335,180 318,162 330,152"/>
+</g>
+<circle cx="290" cy="135" r="48" fill="url(#ballGrad)" stroke="#1A1A2E" stroke-width="3"/>
+<ellipse cx="278" cy="120" rx="14" ry="9" fill="#E8F0FF" opacity="0.5"/>
+<ellipse cx="275" cy="117" rx="6" ry="3" fill="#FFFFFF" opacity="0.8"/>
+<circle cx="290" cy="135" r="6" fill="#DC143C"/>
+<circle cx="290" cy="135" r="3" fill="#FFFFFF"/>
+</svg>

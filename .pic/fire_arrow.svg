@@ -1,0 +1,37 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="faShaft" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#A0522D"/>
+<stop offset="50%" stop-color="#D2691E"/>
+<stop offset="100%" stop-color="#8B4513"/>
+</linearGradient>
+</defs>
+<circle cx="310" cy="200" r="85" fill="#FF4500" opacity="0.25"/>
+<circle cx="310" cy="200" r="60" fill="#FF6B00" opacity="0.35"/>
+<circle cx="310" cy="200" r="35" fill="#FFD700" opacity="0.5"/>
+<rect x="60" y="192" width="230" height="16" fill="url(#faShaft)" stroke="#3D1F08" stroke-width="2" rx="2"/>
+<line x1="60" y1="198" x2="290" y2="198" stroke="#F5F5DC" stroke-width="1.5" opacity="0.6"/>
+<polygon points="60,200 25,168 38,200 25,232" fill="#DC143C" stroke="#5A0000" stroke-width="2"/>
+<polygon points="45,200 10,168 23,200 10,232" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<polygon points="60,200 25,168 38,200" fill="#FF6B6B" opacity="0.6"/>
+<polygon points="45,200 10,168 23,200" fill="#FFFFFF" opacity="0.4"/>
+<line x1="10" y1="185" x2="10" y2="215" stroke="#5A4500" stroke-width="5" stroke-linecap="round"/>
+<polygon points="290,200 250,175 263,200 250,225" fill="#2C3E50" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="290,200 263,185 270,200 263,215" fill="#5A5A5A"/>
+<path d="M 285 200 Q 310 170 330 158 Q 350 152 365 170 Q 378 195 372 220 Q 360 240 340 240 Q 318 235 300 222 Q 290 212 285 200 Z" fill="#FF4500"/>
+<path d="M 290 200 Q 310 180 325 172 Q 342 168 352 185 Q 358 200 352 220 Q 340 232 322 228 Q 308 220 298 210 Z" fill="#FF8C00"/>
+<path d="M 300 200 Q 315 188 325 185 Q 338 188 343 200 Q 343 215 330 218 Q 315 215 305 208 Z" fill="#FFD700"/>
+<ellipse cx="322" cy="202" rx="10" ry="7" fill="#FFFFFF"/>
+<ellipse cx="320" cy="200" rx="5" ry="3" fill="#FFFFFF" opacity="0.9"/>
+<path d="M 330 168 Q 335 150 343 138 Q 345 155 340 170 Z" fill="#FF6B00"/>
+<path d="M 348 180 Q 358 162 365 152 Q 363 170 354 182 Z" fill="#FF4500"/>
+<path d="M 320 160 Q 318 145 322 132 Q 327 148 324 165 Z" fill="#FFD700"/>
+<path d="M 360 195 Q 372 188 380 192 Q 372 200 362 200 Z" fill="#FF4500"/>
+<circle cx="375" cy="178" r="3" fill="#FF6B00"/>
+<circle cx="370" cy="150" r="2.5" fill="#FFD700"/>
+<circle cx="358" cy="138" r="2" fill="#FFFFFF"/>
+<circle cx="345" cy="232" r="2.5" fill="#FF4500"/>
+<circle cx="380" cy="205" r="2" fill="#FFD700"/>
+<circle cx="333" cy="252" r="2" fill="#FF6B00"/>
+<circle cx="368" cy="225" r="2" fill="#FFFFFF"/>
+</svg>

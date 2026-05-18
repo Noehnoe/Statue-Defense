@@ -1,0 +1,27 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="cbLimbGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#3D1F08"/>
+<stop offset="50%" stop-color="#8B4513"/>
+<stop offset="100%" stop-color="#3D1F08"/>
+</linearGradient>
+<linearGradient id="stockGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#5D2E0F"/>
+<stop offset="50%" stop-color="#A0522D"/>
+<stop offset="100%" stop-color="#5D2E0F"/>
+</linearGradient>
+</defs>
+<path d="M 50 130 Q 200 95 350 130" fill="none" stroke="url(#cbLimbGrad)" stroke-width="14" stroke-linecap="round"/>
+<path d="M 50 130 Q 200 95 350 130" fill="none" stroke="#A0522D" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+<line x1="50" y1="130" x2="350" y2="130" stroke="#F5F5DC" stroke-width="2.5"/>
+<rect x="165" y="125" width="70" height="190" fill="url(#stockGrad)" stroke="#3D1F08" stroke-width="3" rx="6"/>
+<rect x="170" y="135" width="60" height="6" fill="#FFD700" rx="2"/>
+<rect x="170" y="295" width="60" height="6" fill="#FFD700" rx="2"/>
+<rect x="178" y="315" width="44" height="40" fill="url(#stockGrad)" stroke="#3D1F08" stroke-width="3" rx="6"/>
+<path d="M 200 235 Q 207 250 200 265 Q 193 250 200 235" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<rect x="195" y="235" width="10" height="25" fill="#8B9DC3" stroke="#2C3E50" stroke-width="1.5"/>
+<circle cx="200" cy="130" r="10" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<circle cx="200" cy="130" r="5" fill="#FF0033"/>
+<circle cx="50" cy="130" r="6" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<circle cx="350" cy="130" r="6" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+</svg>

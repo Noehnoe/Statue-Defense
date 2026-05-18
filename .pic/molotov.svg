@@ -1,0 +1,28 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bottleGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#1B5E20"/>
+<stop offset="50%" stop-color="#4CAF50"/>
+<stop offset="100%" stop-color="#1B5E20"/>
+</linearGradient>
+<linearGradient id="liquidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#FFB300"/>
+<stop offset="100%" stop-color="#FF6B00"/>
+</linearGradient>
+</defs>
+<ellipse cx="200" cy="280" rx="100" ry="80" fill="#FF6B00" opacity="0.1"/>
+<rect x="183" y="100" width="34" height="50" fill="url(#bottleGlass)" stroke="#0D3D10" stroke-width="2"/>
+<path d="M 183 150 Q 158 165 143 195 L 143 320 Q 143 350 173 350 L 227 350 Q 257 350 257 320 L 257 195 Q 242 165 217 150 Z" fill="url(#bottleGlass)" stroke="#0D3D10" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 150 220 L 150 320 Q 150 343 173 343 L 227 343 Q 250 343 250 320 L 250 220 Z" fill="url(#liquidGrad)"/>
+<rect x="155" y="240" width="90" height="12" fill="#FFD700" opacity="0.5"/>
+<line x1="155" y1="160" x2="155" y2="280" stroke="#90EE90" stroke-width="3" opacity="0.7"/>
+<line x1="162" y1="155" x2="162" y2="200" stroke="#FFFFFF" stroke-width="2" opacity="0.5"/>
+<rect x="178" y="95" width="44" height="12" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<path d="M 195 100 Q 188 80 195 60 Q 205 65 210 75 Q 215 90 205 100" fill="#F5F5DC" stroke="#8B4513" stroke-width="1.5"/>
+<path d="M 200 65 Q 185 40 195 15 Q 210 35 215 60 Q 220 45 230 35 Q 225 60 215 75 Z" fill="#FF4500"/>
+<path d="M 200 60 Q 192 40 200 20 Q 208 35 212 55 Z" fill="#FFD700"/>
+<ellipse cx="205" cy="45" rx="3" ry="6" fill="#FFFFFF"/>
+<circle cx="220" cy="25" r="2" fill="#FFD700"/>
+<circle cx="235" cy="40" r="2" fill="#FF6B00"/>
+<circle cx="180" cy="30" r="2" fill="#FFD700"/>
+</svg>

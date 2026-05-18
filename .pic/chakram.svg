@@ -1,0 +1,41 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="chakGrad" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFD700"/>
+<stop offset="60%" stop-color="#FF8C00"/>
+<stop offset="100%" stop-color="#8B4513"/>
+</radialGradient>
+</defs>
+<circle cx="200" cy="200" r="170" fill="#FFD700" opacity="0.1"/>
+<circle cx="200" cy="200" r="150" fill="url(#chakGrad)" stroke="#5A4500" stroke-width="3"/>
+<circle cx="200" cy="200" r="80" fill="#FFFFFF" opacity="0"/>
+<circle cx="200" cy="200" r="80" fill="none" stroke="#5A4500" stroke-width="3"/>
+<path d="M 200 50 A 150 150 0 0 1 320 200 L 280 200 A 110 110 0 0 0 200 90 Z" fill="#FFFFFF" opacity="0.3"/>
+<g fill="#8B4513" stroke="#3D1F08" stroke-width="2">
+<polygon points="200,38 212,8 188,8"/>
+<polygon points="200,362 212,392 188,392"/>
+<polygon points="38,200 8,212 8,188"/>
+<polygon points="362,200 392,212 392,188"/>
+<polygon points="85,85 65,65 78,98"/>
+<polygon points="315,315 335,335 322,302"/>
+<polygon points="85,315 65,335 98,322"/>
+<polygon points="315,85 335,65 302,78"/>
+</g>
+<circle cx="200" cy="200" r="115" fill="none" stroke="#FFD700" stroke-width="3" opacity="0.8"/>
+<circle cx="200" cy="200" r="135" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.5"/>
+<g fill="#DC143C" stroke="#5A0000" stroke-width="1.5">
+<circle cx="200" cy="110" r="8"/>
+<circle cx="200" cy="290" r="8"/>
+<circle cx="110" cy="200" r="8"/>
+<circle cx="290" cy="200" r="8"/>
+</g>
+<g fill="#FFFFFF">
+<circle cx="198" cy="108" r="2"/>
+<circle cx="198" cy="288" r="2"/>
+<circle cx="108" cy="198" r="2"/>
+<circle cx="288" cy="198" r="2"/>
+</g>
+<circle cx="200" cy="200" r="20" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<circle cx="200" cy="200" r="10" fill="#DC143C"/>
+<circle cx="197" cy="197" r="3" fill="#FFFFFF"/>
+</svg>

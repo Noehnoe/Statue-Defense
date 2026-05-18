@@ -1,0 +1,38 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="vortexGrad2" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#000814"/>
+<stop offset="20%" stop-color="#001D3D"/>
+<stop offset="50%" stop-color="#0077B6"/>
+<stop offset="80%" stop-color="#00B4D8"/>
+<stop offset="100%" stop-color="#90E0EF"/>
+</radialGradient>
+</defs>
+<circle cx="200" cy="200" r="185" fill="#00B4D8" opacity="0.12"/>
+<circle cx="200" cy="200" r="170" fill="#00B4D8" opacity="0.18"/>
+<circle cx="200" cy="200" r="155" fill="url(#vortexGrad2)" stroke="#90E0EF" stroke-width="3"/>
+<path d="M 200 200 Q 240 180 270 200 Q 290 230 280 270 Q 250 300 210 290 Q 170 270 175 230 Q 185 205 200 200" fill="none" stroke="#90E0EF" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+<path d="M 200 200 Q 240 180 270 200 Q 290 230 280 270 Q 250 300 210 290 Q 170 270 175 230 Q 185 205 200 200" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+<path d="M 200 200 Q 160 220 130 200 Q 110 170 120 130 Q 150 100 190 110 Q 230 130 225 170 Q 215 195 200 200" fill="none" stroke="#90E0EF" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+<path d="M 200 200 Q 160 220 130 200 Q 110 170 120 130 Q 150 100 190 110 Q 230 130 225 170 Q 215 195 200 200" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+<path d="M 200 200 Q 225 195 235 215 Q 240 235 220 245 Q 200 240 195 220" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M 200 200 Q 175 205 165 185 Q 160 165 180 155 Q 200 160 205 180" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="200" cy="200" r="30" fill="#000814"/>
+<circle cx="200" cy="200" r="24" fill="#000000"/>
+<circle cx="200" cy="200" r="14" fill="#001D3D"/>
+<circle cx="200" cy="200" r="6" fill="#0077B6"/>
+<circle cx="280" cy="200" r="5" fill="#FFFFFF"/>
+<circle cx="120" cy="200" r="5" fill="#FFFFFF"/>
+<circle cx="200" cy="280" r="4" fill="#FFFFFF"/>
+<circle cx="200" cy="120" r="4" fill="#FFFFFF"/>
+<circle cx="260" cy="140" r="3" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="140" cy="260" r="3" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="260" cy="260" r="3" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="140" cy="140" r="3" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="200" cy="200" r="155" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.7"/>
+<circle cx="200" cy="200" r="148" fill="none" stroke="#00B4D8" stroke-width="1.5" opacity="0.6"/>
+<circle cx="80" cy="160" r="2" fill="#90E0EF"/>
+<circle cx="320" cy="240" r="2" fill="#90E0EF"/>
+<circle cx="320" cy="160" r="2" fill="#90E0EF"/>
+<circle cx="80" cy="240" r="2" fill="#90E0EF"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="30%" stop-color="#FFD700"/>
+<stop offset="70%" stop-color="#FFA500"/>
+<stop offset="100%" stop-color="#FF6B00"/>
+</linearGradient>
+</defs>
+<polygon points="230,20 110,220 195,220 150,380 295,170 215,170 270,20" fill="#FFFF00" opacity="0.3"/>
+<polygon points="230,30 120,215 195,215 155,370 290,175 215,175 265,30" fill="#FFD700" opacity="0.5"/>
+<polygon points="230,40 130,210 195,210 160,360 285,180 215,180 260,40" fill="url(#boltGrad)" stroke="#B8860B" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="232,50 145,200 195,200 170,340 275,185 215,185 255,50" fill="#FFFFFF" opacity="0.6"/>
+<polygon points="232,60 160,190 195,190 180,310 265,190 215,190 250,60" fill="#FFFFFF" opacity="0.4"/>
+<line x1="232" y1="60" x2="180" y2="310" stroke="#FFFFFF" stroke-width="3" opacity="0.8"/>
+<circle cx="120" cy="100" r="3" fill="#FFFFFF"/>
+<circle cx="320" cy="120" r="3" fill="#FFFFFF"/>
+<circle cx="100" cy="280" r="3" fill="#FFD700"/>
+<circle cx="310" cy="290" r="3" fill="#FFD700"/>
+<circle cx="80" cy="180" r="2" fill="#FFFFFF"/>
+<circle cx="340" cy="200" r="2" fill="#FFFFFF"/>
+</svg>

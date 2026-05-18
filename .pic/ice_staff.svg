@@ -1,0 +1,34 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="iceCrystal" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="40%" stop-color="#B3E5FC"/>
+<stop offset="80%" stop-color="#03A9F4"/>
+<stop offset="100%" stop-color="#01579B"/>
+</linearGradient>
+<linearGradient id="staffShaft" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#1A237E"/>
+<stop offset="50%" stop-color="#3F51B5"/>
+<stop offset="100%" stop-color="#1A237E"/>
+</linearGradient>
+</defs>
+<circle cx="200" cy="90" r="80" fill="#03A9F4" opacity="0.15"/>
+<circle cx="200" cy="90" r="55" fill="#B3E5FC" opacity="0.25"/>
+<rect x="190" y="135" width="20" height="240" fill="url(#staffShaft)" stroke="#0D1452" stroke-width="2.5" rx="3"/>
+<rect x="186" y="180" width="28" height="8" fill="#FFD700" stroke="#5A4500" stroke-width="1.5" rx="2"/>
+<rect x="186" y="220" width="28" height="8" fill="#FFD700" stroke="#5A4500" stroke-width="1.5" rx="2"/>
+<rect x="186" y="260" width="28" height="8" fill="#FFD700" stroke="#5A4500" stroke-width="1.5" rx="2"/>
+<rect x="186" y="300" width="28" height="8" fill="#FFD700" stroke="#5A4500" stroke-width="1.5" rx="2"/>
+<path d="M 175 140 L 162 95 L 200 110 L 238 95 L 225 140 Z" fill="#FFD700" stroke="#5A4500" stroke-width="2.5"/>
+<polygon points="200,20 225,75 200,115 175,75" fill="url(#iceCrystal)" stroke="#01579B" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="200,35 218,75 200,105 182,75" fill="#FFFFFF" opacity="0.7"/>
+<polygon points="200,45 212,75 200,95 188,75" fill="#FFFFFF" opacity="0.9"/>
+<polygon points="155,100 138,65 168,80" fill="url(#iceCrystal)" stroke="#01579B" stroke-width="2"/>
+<polygon points="245,100 262,65 232,80" fill="url(#iceCrystal)" stroke="#01579B" stroke-width="2"/>
+<circle cx="200" cy="370" r="13" fill="#FFD700" stroke="#5A4500" stroke-width="2.5"/>
+<circle cx="200" cy="370" r="6" fill="#03A9F4"/>
+<circle cx="160" cy="40" r="2.5" fill="#FFFFFF"/>
+<circle cx="240" cy="40" r="2.5" fill="#FFFFFF"/>
+<circle cx="130" cy="120" r="2" fill="#B3E5FC"/>
+<circle cx="270" cy="120" r="2" fill="#B3E5FC"/>
+</svg>

@@ -1,0 +1,47 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="solarShaft" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="50%" stop-color="#FFD700"/>
+<stop offset="100%" stop-color="#B8860B"/>
+</linearGradient>
+<radialGradient id="solarTip" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="40%" stop-color="#FFD700"/>
+<stop offset="100%" stop-color="#FF8C00"/>
+</radialGradient>
+</defs>
+<ellipse cx="120" cy="200" rx="120" ry="45" fill="#FFD700" opacity="0.25"/>
+<ellipse cx="90" cy="200" rx="75" ry="28" fill="#FFA500" opacity="0.35"/>
+<ellipse cx="65" cy="200" rx="40" ry="16" fill="#FFFF00" opacity="0.6"/>
+<path d="M 50 200 Q 25 195 5 200 Q 25 205 50 200 Z" fill="#FFD700" opacity="0.8"/>
+<path d="M 40 195 Q 25 192 10 195" fill="none" stroke="#FFFF00" stroke-width="2.5" opacity="0.9"/>
+<path d="M 40 205 Q 25 208 10 205" fill="none" stroke="#FFFF00" stroke-width="2.5" opacity="0.9"/>
+<path d="M 60 188 Q 40 184 20 186" fill="none" stroke="#FFA500" stroke-width="2.5" opacity="0.7"/>
+<path d="M 60 212 Q 40 216 20 214" fill="none" stroke="#FFA500" stroke-width="2.5" opacity="0.7"/>
+<path d="M 75 180 Q 55 175 30 178" fill="none" stroke="#FF8C00" stroke-width="2" opacity="0.6"/>
+<path d="M 75 220 Q 55 225 30 222" fill="none" stroke="#FF8C00" stroke-width="2" opacity="0.6"/>
+<circle cx="55" cy="190" r="2.5" fill="#FFFFFF"/>
+<circle cx="40" cy="210" r="2.5" fill="#FFFFFF"/>
+<circle cx="25" cy="200" r="2" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="70" cy="215" r="2" fill="#FFFFFF" opacity="0.9"/>
+<circle cx="85" cy="180" r="2" fill="#FFD700"/>
+<circle cx="100" cy="225" r="2" fill="#FFD700"/>
+<ellipse cx="220" cy="200" rx="135" ry="28" fill="#FFD700" opacity="0.25"/>
+<rect x="125" y="192" width="185" height="16" fill="url(#solarShaft)" stroke="#5A4500" stroke-width="2" rx="3"/>
+<line x1="125" y1="198" x2="310" y2="198" stroke="#FFFFFF" stroke-width="1.5" opacity="0.7"/>
+<polygon points="315,200 270,178 285,200 270,222" fill="#FF8C00" stroke="#5A4500" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="315,200 285,188 295,200 285,212" fill="#FFD700"/>
+<polygon points="315,200 300,194 305,200 300,206" fill="#FFFFFF"/>
+<g transform="translate(315,200)">
+<circle cx="0" cy="0" r="22" fill="url(#solarTip)" opacity="0.6"/>
+<polygon points="0,-32 3,-3 32,0 3,3 0,32 -3,3 -32,0 -3,-3" fill="#FFD700" opacity="0.7"/>
+<polygon points="0,-20 2.5,-2.5 20,0 2.5,2.5 0,20 -2.5,2.5 -20,0 -2.5,-2.5" fill="#FFFF00" opacity="0.85"/>
+<polygon points="0,-12 1.5,-1.5 12,0 1.5,1.5 0,12 -1.5,1.5 -12,0 -1.5,-1.5" fill="#FFFFFF"/>
+<circle cx="0" cy="0" r="4" fill="#FFFFFF"/>
+</g>
+<polygon points="125,192 110,200 125,208" fill="#B8860B" stroke="#5A4500" stroke-width="1.5"/>
+<circle cx="335" cy="170" r="2" fill="#FFFFFF"/>
+<circle cx="345" cy="225" r="2" fill="#FFFFFF"/>
+<circle cx="355" cy="200" r="1.5" fill="#FFFFFF"/>
+</svg>

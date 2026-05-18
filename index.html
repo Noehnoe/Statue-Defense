@@ -224,7 +224,7 @@ canvas { display: block; cursor: crosshair; }
     <div id="admin-pin-screen">
       <h2>⚠ ADMIN ACCESS</h2>
       <p>Enter PIN to continue</p>
-      <input id="admin-pin-input" type="password" maxlength="4" placeholder="••••" autocomplete="off" oninput="adminCheckPin()">
+      <input id="admin-pin-input" type="password" maxlength="6" placeholder="••••••" autocomplete="off" oninput="adminCheckPin()">
       <div id="admin-pin-error"></div>
     </div>
 
@@ -404,6 +404,7 @@ canvas { display: block; cursor: crosshair; }
     <button class="shop-tab" data-tab="upgrades" onclick="switchShopTab('upgrades',this)">↑ Upgrades</button>
     <button class="shop-tab" data-tab="consumables" onclick="switchShopTab('consumables',this)">⚗ Items</button>
     <button class="shop-tab" data-tab="potions" onclick="switchShopTab('potions',this)">🧪 Potions</button>
+    <button class="shop-tab" data-tab="food" onclick="switchShopTab('food',this)">🍎 Food</button>
     <button class="shop-tab" data-tab="armor" onclick="switchShopTab('armor',this)">🛡 Armor</button>
     <button class="shop-tab" data-tab="defenses" onclick="switchShopTab('defenses',this)">🏗 Defenses</button>
     <button class="shop-tab" data-tab="farms" onclick="switchShopTab('farms',this)">🌾 Farms</button>
@@ -679,6 +680,16 @@ const CRATE_DEFS = [
   { id:'mythic',   name:'Mythic Crate',   icon:'🔮', cost:50,  desc:'No Commons. 3× better odds + 3 exclusive Mythic weapons.' },
 ];
 
+// Food for statue HP restoration and buffing
+const FOOD_DEFS = {
+  apple:       { name:'Apple',          icon:'🍎', cost:150,   heal:10,   desc:'Restore 10 Statue HP.' },
+  bread:       { name:'Bread',          icon:'🍞', cost:240,   heal:20,   desc:'Restore 20 Statue HP.' },
+  steak:       { name:'Steak',          icon:'🥩', cost:450,  heal:40,   desc:'Restore 40 Statue HP.' },
+  goldApple:   { name:'Golden Apple',   icon:'🍎✨', cost:900,  heal:80,  maxHpBoost:5, desc:'Restore 80 HP. +5 Max HP permanently.' },
+  ambrosia:    { name:'Ambrosia',       icon:'🌟', cost:1800,  heal:200, maxHpBoost:20, desc:'Restore 200 HP. +20 Max HP permanently. Divine sustenance.' },
+  holyFruit:   { name:'Holy Fruit',     icon:'✨🍇', cost:3600, heal:500, maxHpBoost:50, desc:'Restore 500 HP. +50 Max HP permanently. Legendary artifact.' },
+};
+
 // ============================================================
 // ARMOR DEFINITIONS
 // ============================================================
@@ -807,6 +818,12 @@ const keys = {};
 const mouse = { x: W/2, y: H/2, down: false, justClicked: false, spacePressed: false };
 
 window.addEventListener('keydown', e => {
+  // Skip all game key handling if user is typing in an input/textarea
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) {
+    if (e.code === 'Escape') { t.blur(); }
+    return;
+  }
   if (keys[e.code]) return; // ignore repeat
   keys[e.code] = true;
   if (!G) return;
@@ -1125,6 +1142,23 @@ function renderShop() {
       content.appendChild(div);
     });
 
+  } else if (_shopTab === 'food') {
+    const s = G.statue;
+    title.textContent = `FOOD  🪙 ${coins}  |  Statue HP: ${s.hp}/${s.maxHp}`;
+    content.className = 'shop-grid';
+    for (const [key, f] of Object.entries(FOOD_DEFS)) {
+      const affordable = coins >= f.cost;
+      const hpText = f.heal + (f.maxHpBoost ? ` HP, +${f.maxHpBoost} Max` : ' HP');
+      const div = mkShopItem(
+        `${f.icon} ${f.name}`,
+        ``,
+        f.desc, '',
+        `🪙 ${f.cost}`, false, false, affordable
+      );
+      if (affordable) div.onclick = () => buyFood(key);
+      content.appendChild(div);
+    }
+
   } else if (_shopTab === 'armor') {
     title.textContent = `ARMOR  🪙 ${coins}`;
     content.className = 'shop-grid';
@@ -1372,6 +1406,19 @@ function buyConsumable(key) {
   if (G.coins < cost) return;
   G.coins -= cost;
   G.player.consumables[key] = (G.player.consumables[key] || 0) + 1;
+  renderShop();
+}
+
+function buyFood(key) {
+  const f = FOOD_DEFS[key];
+  if (G.coins < f.cost) return;
+  G.coins -= f.cost;
+  const s = G.statue;
+  s.hp = Math.min(s.maxHp, s.hp + f.heal);
+  if (f.maxHpBoost) {
+    s.maxHp += f.maxHpBoost;
+    s.hp = Math.min(s.hp, s.maxHp);
+  }
   renderShop();
 }
 
@@ -3576,7 +3623,7 @@ function loop(ts) {
 // ============================================================
 // ADMIN PANEL
 // ============================================================
-const ADMIN_PIN = '6767';
+const ADMIN_PIN = '124578';
 let _adminUnlocked = false;
 let _adminAttempts = 0;
 let _adminLockUntil = 0;
@@ -3623,7 +3670,7 @@ function adminCheckPin() {
   if (Date.now() < _adminLockUntil) { _updateAdminLockMsg(); return; }
   const val = inp.value;
   err.textContent = '';
-  if (val.length < 4) return;
+  if (val.length < 6) return;
   if (val === ADMIN_PIN) {
     _adminUnlocked = true;
     _adminAttempts = 0;

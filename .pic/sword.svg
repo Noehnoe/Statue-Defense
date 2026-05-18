@@ -1,0 +1,29 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#8B9DC3"/>
+<stop offset="50%" stop-color="#E8F0FF"/>
+<stop offset="100%" stop-color="#5B6E8F"/>
+</linearGradient>
+<linearGradient id="hiltGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#B8860B"/>
+<stop offset="50%" stop-color="#FFD700"/>
+<stop offset="100%" stop-color="#8B6914"/>
+</linearGradient>
+</defs>
+<circle cx="200" cy="200" r="180" fill="#E8F0FF" opacity="0.1"/>
+<polygon points="200,35 220,60 220,265 200,280 180,265 180,60" fill="url(#bladeGrad)" stroke="#2C3E50" stroke-width="3"/>
+<line x1="200" y1="50" x2="200" y2="265" stroke="#FFFFFF" stroke-width="2" opacity="0.9"/>
+<polygon points="200,35 210,55 200,75 190,55" fill="#FFFFFF" opacity="0.5"/>
+<rect x="130" y="260" width="140" height="18" rx="4" fill="url(#hiltGrad)" stroke="#5A4500" stroke-width="3"/>
+<circle cx="130" cy="269" r="9" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<circle cx="270" cy="269" r="9" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<rect x="188" y="278" width="24" height="75" fill="#8B4513" stroke="#3D1F08" stroke-width="2"/>
+<line x1="188" y1="290" x2="212" y2="290" stroke="#3D1F08" stroke-width="1.5"/>
+<line x1="188" y1="305" x2="212" y2="305" stroke="#3D1F08" stroke-width="1.5"/>
+<line x1="188" y1="320" x2="212" y2="320" stroke="#3D1F08" stroke-width="1.5"/>
+<line x1="188" y1="335" x2="212" y2="335" stroke="#3D1F08" stroke-width="1.5"/>
+<circle cx="200" cy="365" r="17" fill="url(#hiltGrad)" stroke="#5A4500" stroke-width="3"/>
+<circle cx="200" cy="365" r="8" fill="#FF0033"/>
+<circle cx="197" cy="362" r="3" fill="#FFFFFF"/>
+</svg>

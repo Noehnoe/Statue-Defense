@@ -1,0 +1,50 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="30%" stop-color="#FFD700"/>
+<stop offset="70%" stop-color="#FF8C00"/>
+<stop offset="100%" stop-color="#FF4500"/>
+</radialGradient>
+<linearGradient id="lanceGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#B8860B"/>
+<stop offset="50%" stop-color="#FFD700"/>
+<stop offset="100%" stop-color="#8B6914"/>
+</linearGradient>
+</defs>
+<circle cx="200" cy="85" r="90" fill="#FFD700" opacity="0.25"/>
+<circle cx="200" cy="85" r="65" fill="#FFA500" opacity="0.35"/>
+<g fill="#FF8C00" stroke="#B8860B" stroke-width="1.5">
+<polygon points="200,5 192,40 208,40"/>
+<polygon points="130,15 150,45 162,32"/>
+<polygon points="270,15 250,45 238,32"/>
+<polygon points="80,55 115,75 115,60"/>
+<polygon points="320,55 285,75 285,60"/>
+<polygon points="80,115 115,95 115,110"/>
+<polygon points="320,115 285,95 285,110"/>
+<polygon points="130,155 150,125 162,138"/>
+<polygon points="270,155 250,125 238,138"/>
+<polygon points="200,165 192,130 208,130"/>
+</g>
+<g fill="#FFD700" stroke="#B8860B" stroke-width="1">
+<polygon points="200,20 196,38 204,38"/>
+<polygon points="150,32 165,48 170,38"/>
+<polygon points="250,32 235,48 230,38"/>
+</g>
+<circle cx="200" cy="85" r="40" fill="url(#sunGlow)" stroke="#B8860B" stroke-width="3"/>
+<circle cx="200" cy="85" r="25" fill="#FFFFFF" opacity="0.6"/>
+<circle cx="200" cy="85" r="12" fill="#FFFFFF"/>
+<polygon points="200,30 188,85 212,85" fill="#FFD700" stroke="#B8860B" stroke-width="2"/>
+<polygon points="200,40 195,82 205,82" fill="#FFFFFF"/>
+<rect x="193" y="120" width="14" height="235" fill="url(#lanceGrad)" stroke="#5A4500" stroke-width="2"/>
+<line x1="200" y1="120" x2="200" y2="355" stroke="#FFFFFF" stroke-width="2" opacity="0.5"/>
+<rect x="189" y="180" width="22" height="6" fill="#5A4500"/>
+<rect x="189" y="220" width="22" height="6" fill="#5A4500"/>
+<rect x="189" y="260" width="22" height="6" fill="#5A4500"/>
+<rect x="187" y="305" width="26" height="55" fill="#B8860B" stroke="#5A4500" stroke-width="2"/>
+<line x1="187" y1="315" x2="213" y2="315" stroke="#5A4500" stroke-width="1.5"/>
+<line x1="187" y1="330" x2="213" y2="330" stroke="#5A4500" stroke-width="1.5"/>
+<line x1="187" y1="345" x2="213" y2="345" stroke="#5A4500" stroke-width="1.5"/>
+<circle cx="200" cy="372" r="15" fill="url(#sunGlow)" stroke="#5A4500" stroke-width="2.5"/>
+<circle cx="200" cy="372" r="6" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,60 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="cannonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#3D3D3D"/>
+<stop offset="50%" stop-color="#1A1A1A"/>
+<stop offset="100%" stop-color="#0A0A0A"/>
+</linearGradient>
+</defs>
+<ellipse cx="200" cy="220" rx="195" ry="100" fill="#FF6600" opacity="0.2"/>
+<ellipse cx="200" cy="220" rx="170" ry="80" fill="#FF6600" opacity="0.15"/>
+<rect x="60" y="160" width="280" height="120" fill="url(#cannonGrad)" stroke="#000000" stroke-width="3.5" rx="8"/>
+<rect x="60" y="160" width="280" height="20" fill="#5A5A5A" opacity="0.5" rx="8"/>
+<ellipse cx="340" cy="220" rx="22" ry="68" fill="#0A0A0A" stroke="#000000" stroke-width="3"/>
+<ellipse cx="340" cy="220" rx="16" ry="58" fill="#000000"/>
+<ellipse cx="342" cy="220" rx="10" ry="48" fill="#FF6600" opacity="0.7"/>
+<ellipse cx="344" cy="220" rx="6" ry="35" fill="#FFAA00" opacity="0.85"/>
+<ellipse cx="346" cy="220" rx="3" ry="22" fill="#FFFFFF" opacity="0.9"/>
+<rect x="55" y="155" width="28" height="130" fill="#0A0A0A" stroke="#000000" stroke-width="2.5" rx="4"/>
+<rect x="58" y="160" width="22" height="3" fill="#3D3D3D"/>
+<circle cx="69" cy="220" r="8" fill="#FF6600"/>
+<circle cx="69" cy="220" r="5" fill="#FFAA00"/>
+<circle cx="69" cy="220" r="2" fill="#FFFFFF"/>
+<rect x="110" y="155" width="15" height="130" fill="#3D3D3D" stroke="#000000" stroke-width="2.5" rx="2"/>
+<rect x="113" y="158" width="9" height="3" fill="#5A5A5A"/>
+<rect x="200" y="155" width="15" height="130" fill="#3D3D3D" stroke="#000000" stroke-width="2.5" rx="2"/>
+<rect x="203" y="158" width="9" height="3" fill="#5A5A5A"/>
+<rect x="280" y="155" width="15" height="130" fill="#3D3D3D" stroke="#000000" stroke-width="2.5" rx="2"/>
+<rect x="283" y="158" width="9" height="3" fill="#5A5A5A"/>
+<rect x="118" y="160" width="3" height="125" fill="#FFD700"/>
+<rect x="208" y="160" width="3" height="125" fill="#FFD700"/>
+<rect x="288" y="160" width="3" height="125" fill="#FFD700"/>
+<path d="M 90 170 L 130 175 L 160 172 L 195 178" fill="none" stroke="#FF3300" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+<path d="M 90 170 L 130 175 L 160 172 L 195 178" fill="none" stroke="#FF6600" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 92 172 L 128 177 L 158 174 L 192 180" fill="none" stroke="#FFAA00" stroke-width="2" stroke-linecap="round"/>
+<path d="M 220 175 L 260 170 L 290 176 L 325 172" fill="none" stroke="#FF3300" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+<path d="M 220 175 L 260 170 L 290 176 L 325 172" fill="none" stroke="#FF6600" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 222 177 L 258 172 L 288 178 L 323 174" fill="none" stroke="#FFAA00" stroke-width="2" stroke-linecap="round"/>
+<path d="M 95 270 L 135 266 L 165 272 L 195 268" fill="none" stroke="#FF3300" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+<path d="M 95 270 L 135 266 L 165 272 L 195 268" fill="none" stroke="#FF6600" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 97 268 L 133 264 L 163 270 L 193 266" fill="none" stroke="#FFAA00" stroke-width="2" stroke-linecap="round"/>
+<path d="M 220 268 L 255 273 L 290 268 L 325 274" fill="none" stroke="#FF3300" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+<path d="M 220 268 L 255 273 L 290 268 L 325 274" fill="none" stroke="#FF6600" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 145 195 L 150 230 L 145 255" fill="none" stroke="#FF6600" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 145 195 L 150 230 L 145 255" fill="none" stroke="#FFAA00" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M 245 200 L 250 235 L 245 250" fill="none" stroke="#FF6600" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M 245 200 L 250 235 L 245 250" fill="none" stroke="#FFAA00" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="170" cy="220" r="10" fill="#FF3300"/>
+<circle cx="170" cy="220" r="7" fill="#FF6600"/>
+<circle cx="170" cy="220" r="4" fill="#FFAA00"/>
+<circle cx="170" cy="220" r="2" fill="#FFFFFF"/>
+<circle cx="265" cy="220" r="10" fill="#FF3300"/>
+<circle cx="265" cy="220" r="7" fill="#FF6600"/>
+<circle cx="265" cy="220" r="4" fill="#FFAA00"/>
+<circle cx="265" cy="220" r="2" fill="#FFFFFF"/>
+<rect x="170" y="135" width="60" height="25" fill="#1A1A1A" stroke="#000000" stroke-width="2.5" rx="4"/>
+<rect x="175" y="140" width="50" height="3" fill="#FFD700"/>
+<rect x="160" y="280" width="80" height="25" fill="#1A1A1A" stroke="#000000" stroke-width="2.5" rx="4"/>
+<rect x="140" y="305" width="120" height="18" fill="#0A0A0A" stroke="#000000" stroke-width="2.5" rx="4"/>
+<rect x="145" y="308" width="110" height="3" fill="#FFD700"/>
+</svg>

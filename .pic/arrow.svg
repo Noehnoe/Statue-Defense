@@ -1,0 +1,23 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="shaftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#A0522D"/>
+<stop offset="50%" stop-color="#D2691E"/>
+<stop offset="100%" stop-color="#8B4513"/>
+</linearGradient>
+<linearGradient id="tipGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" stop-color="#8B9DC3"/>
+<stop offset="50%" stop-color="#E8F0FF"/>
+<stop offset="100%" stop-color="#5B6E8F"/>
+</linearGradient>
+</defs>
+<rect x="60" y="192" width="240" height="16" fill="url(#shaftGrad)" stroke="#3D1F08" stroke-width="2" rx="2"/>
+<line x1="60" y1="198" x2="300" y2="198" stroke="#F5F5DC" stroke-width="1.5" opacity="0.6"/>
+<polygon points="360,200 290,170 305,200 290,230" fill="url(#tipGrad)" stroke="#2C3E50" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="360,200 305,185 315,200 305,215" fill="#FFFFFF" opacity="0.6"/>
+<polygon points="350,200 320,195 325,200 320,205" fill="#FFFFFF"/>
+<polygon points="60,200 25,170 38,200 25,230" fill="#DC143C" stroke="#5A0000" stroke-width="2"/>
+<polygon points="45,200 10,170 23,200 10,230" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<polygon points="60,200 25,170 38,200" fill="#FF6B6B" opacity="0.6"/>
+<line x1="10" y1="185" x2="10" y2="215" stroke="#5A4500" stroke-width="5" stroke-linecap="round"/>
+</svg>
