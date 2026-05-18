@@ -1,0 +1,176 @@
+<svg width="512" height="512" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="hatGrad34" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#9333EA"/>
+<stop offset="50%" stop-color="#7C3AED"/>
+<stop offset="100%" stop-color="#4C1D95"/>
+</linearGradient>
+<linearGradient id="hatGrad34Side" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#6D28D9"/>
+<stop offset="100%" stop-color="#3B0F7A"/>
+</linearGradient>
+<linearGradient id="robeBack" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#3B82F6"/>
+<stop offset="50%" stop-color="#1E40AF"/>
+<stop offset="100%" stop-color="#0D1B5C"/>
+</linearGradient>
+<radialGradient id="magicGlow34" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#FFFFFF"/>
+<stop offset="50%" stop-color="#FFD700"/>
+<stop offset="100%" stop-color="#FFA500" stop-opacity="0"/>
+</radialGradient>
+</defs>
+
+<!-- Magical aura on ground -->
+<ellipse cx="200" cy="345" rx="120" ry="22" fill="#FFD700" opacity="0.1"/>
+<ellipse cx="200" cy="345" rx="100" ry="18" fill="#7C3AED" opacity="0.15"/>
+
+<!-- Ground shadow (elongated to show 3/4 angle) -->
+<ellipse cx="200" cy="350" rx="105" ry="20" fill="#000000" opacity="0.3"/>
+
+<!-- ROBE BODY (trapezoidal shape - wider at bottom, narrower at top, showing the back) -->
+<path d="M 130 180 
+         Q 125 220 110 280
+         Q 100 320 95 345
+         L 305 345
+         Q 300 320 290 280
+         Q 275 220 270 180
+         Q 250 165 200 165
+         Q 150 165 130 180 Z" 
+      fill="url(#robeBack)" stroke="#0D1B5C" stroke-width="3" stroke-linejoin="round"/>
+
+<!-- Robe fabric folds (vertical lines suggesting drape from behind) -->
+<g stroke="#0D1B5C" stroke-width="2" fill="none" opacity="0.5">
+<path d="M 145 200 Q 135 270 120 340"/>
+<path d="M 170 190 Q 165 260 160 340"/>
+<path d="M 200 185 Q 200 260 200 345"/>
+<path d="M 230 190 Q 235 260 240 340"/>
+<path d="M 255 200 Q 265 270 280 340"/>
+</g>
+
+<!-- Robe lighter middle highlight (suggests spine/back curve) -->
+<path d="M 195 180 Q 195 260 195 340 L 205 340 Q 205 260 205 180 Z" fill="#60A5FA" opacity="0.3"/>
+
+<!-- Bottom hem of robe with gold trim -->
+<path d="M 95 345 Q 200 360 305 345 L 305 350 Q 200 365 95 350 Z" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+
+<!-- Stars on the back of the robe -->
+<g fill="#FFD700" stroke="#5A4500" stroke-width="1">
+<polygon points="170,230 173,238 181,238 175,243 178,251 170,246 162,251 165,243 159,238 167,238"/>
+<polygon points="230,230 233,238 241,238 235,243 238,251 230,246 222,251 225,243 219,238 227,238"/>
+<polygon points="200,280 203,288 211,288 205,293 208,301 200,296 192,301 195,293 189,288 197,288"/>
+<polygon points="145,310 147,316 153,316 148,320 150,326 145,322 140,326 142,320 137,316 143,316"/>
+<polygon points="255,310 257,316 263,316 258,320 260,326 255,322 250,326 252,320 247,316 253,316"/>
+</g>
+
+<!-- Moon pattern on back -->
+<path d="M 200 220 A 9 9 0 1 0 200 238 A 7 7 0 1 1 200 220 Z" fill="#FFD700" stroke="#5A4500" stroke-width="1.5"/>
+
+<!-- SHOULDERS visible (rounded humps at top of robe) -->
+<ellipse cx="155" cy="175" rx="30" ry="20" fill="url(#robeBack)" stroke="#0D1B5C" stroke-width="3"/>
+<ellipse cx="245" cy="175" rx="30" ry="20" fill="url(#robeBack)" stroke="#0D1B5C" stroke-width="3"/>
+
+<!-- Shoulder highlights -->
+<ellipse cx="150" cy="170" rx="15" ry="8" fill="#60A5FA" opacity="0.4"/>
+<ellipse cx="240" cy="170" rx="15" ry="8" fill="#60A5FA" opacity="0.4"/>
+
+<!-- TINY HANDS poking out from sleeves at sides -->
+<!-- Left tiny hand -->
+<ellipse cx="115" cy="225" rx="18" ry="20" fill="#F5C896" stroke="#8B5A2B" stroke-width="2.5"/>
+<ellipse cx="107" cy="215" rx="6" ry="8" fill="#F5C896" stroke="#8B5A2B" stroke-width="2"/>
+<!-- Left sleeve cuff (gold) -->
+<path d="M 128 205 Q 135 225 128 245" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+
+<!-- Right tiny hand (holding magic) -->
+<ellipse cx="285" cy="225" rx="18" ry="20" fill="#F5C896" stroke="#8B5A2B" stroke-width="2.5"/>
+<ellipse cx="293" cy="215" rx="6" ry="8" fill="#F5C896" stroke="#8B5A2B" stroke-width="2"/>
+<!-- Right sleeve cuff (gold) -->
+<path d="M 272 205 Q 265 225 272 245" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+
+<!-- Magic spark floating near right hand -->
+<circle cx="300" cy="215" r="16" fill="url(#magicGlow34)" opacity="0.7"/>
+<circle cx="300" cy="215" r="8" fill="#FFFFFF"/>
+<polygon points="300,200 302,213 315,215 302,217 300,230 298,217 285,215 298,213" fill="#FFD700"/>
+<circle cx="300" cy="215" r="3.5" fill="#FFFFFF"/>
+
+<!-- Sparkles around magic -->
+<circle cx="320" cy="195" r="2.5" fill="#FFFFFF"/>
+<circle cx="285" cy="195" r="2" fill="#FFD700"/>
+<circle cx="325" cy="235" r="2" fill="#FFFFFF"/>
+
+<!-- BACK OF HEAD (small portion peeking out below hat brim) -->
+<ellipse cx="200" cy="170" rx="38" ry="18" fill="#F5C896" stroke="#8B5A2B" stroke-width="2.5"/>
+
+<!-- Hair tuft sticking out from under hat (back of head) -->
+<path d="M 175 168 Q 180 175 185 168 Q 190 175 195 168 Q 200 175 205 168 Q 210 175 215 168 Q 220 175 225 168" 
+      fill="none" stroke="#4A2C0F" stroke-width="3" stroke-linecap="round"/>
+<path d="M 178 170 Q 200 178 222 170" fill="#6B3410" stroke="#4A2C0F" stroke-width="2"/>
+
+<!-- WIZARD HAT (3/4 view - shows the cone tilted back, you can see the side and slight top) -->
+<!-- Hat brim (elliptical from this angle - shows depth) -->
+<ellipse cx="200" cy="155" rx="95" ry="28" fill="url(#hatGrad34Side)" stroke="#2D1065" stroke-width="3"/>
+
+<!-- Brim underside shadow -->
+<path d="M 105 155 Q 200 180 295 155 Q 200 170 105 155 Z" fill="#1A0040" opacity="0.6"/>
+
+<!-- Gold band around hat brim -->
+<ellipse cx="200" cy="150" rx="92" ry="14" fill="none" stroke="#FFD700" stroke-width="6"/>
+<ellipse cx="200" cy="150" rx="92" ry="14" fill="none" stroke="#5A4500" stroke-width="2"/>
+
+<!-- Hat cone (tilted back slightly, showing side profile) -->
+<path d="M 130 145 
+         Q 145 80 185 35
+         Q 215 25 230 50
+         Q 250 100 270 145
+         Q 245 130 200 130
+         Q 155 130 130 145 Z" 
+      fill="url(#hatGrad34)" stroke="#2D1065" stroke-width="3" stroke-linejoin="round"/>
+
+<!-- Hat cone shading (right side darker, shows 3D) -->
+<path d="M 200 32
+         Q 215 28 225 45
+         Q 245 95 265 142
+         Q 240 132 200 132 Z" 
+      fill="#4C1D95" opacity="0.5"/>
+
+<!-- Hat cone highlight (left side lighter) -->
+<path d="M 140 142 
+         Q 152 85 188 40
+         Q 200 35 195 45
+         Q 175 90 160 140" 
+      fill="#A78BFA" opacity="0.5"/>
+
+<!-- Hat tip with curl/bend -->
+<path d="M 225 45 Q 240 30 250 35 Q 245 45 230 55 Z" fill="url(#hatGrad34)" stroke="#2D1065" stroke-width="2.5"/>
+
+<!-- Gold ball at tip -->
+<circle cx="247" cy="38" r="8" fill="#FFD700" stroke="#5A4500" stroke-width="2"/>
+<circle cx="247" cy="38" r="3" fill="#FFFFFF"/>
+
+<!-- Stars on the visible side of the hat -->
+<g fill="#FFD700" stroke="#5A4500" stroke-width="1.2">
+<polygon points="180,100 183,108 191,108 185,113 188,121 180,116 172,121 175,113 169,108 177,108"/>
+<polygon points="220,75 222,81 228,81 223,85 225,91 220,87 215,91 217,85 212,81 218,81"/>
+<polygon points="155,130 157,136 163,136 158,140 160,146 155,142 150,146 152,140 147,136 153,136"/>
+</g>
+
+<!-- Moon on hat -->
+<path d="M 195 125 A 8 8 0 1 0 195 141 A 6 6 0 1 1 195 125 Z" fill="#FFD700" stroke="#5A4500" stroke-width="1.5"/>
+
+<!-- Magical sparkles around character -->
+<g fill="#FFD700">
+<polygon points="60,150 62,156 68,156 63,160 65,166 60,162 55,166 57,160 52,156 58,156"/>
+<polygon points="345,140 347,146 353,146 348,150 350,156 345,152 340,156 342,150 337,146 343,146"/>
+<polygon points="55,290 57,296 63,296 58,300 60,306 55,302 50,306 52,300 47,296 53,296"/>
+<polygon points="345,290 347,296 353,296 348,300 350,306 345,302 340,306 342,300 337,296 343,296"/>
+</g>
+<g fill="#FFFFFF">
+<polygon points="80,80 81,84 85,84 82,86 83,90 80,88 77,90 78,86 75,84 79,84"/>
+<polygon points="320,80 321,84 325,84 322,86 323,90 320,88 317,90 318,86 315,84 319,84"/>
+</g>
+
+<circle cx="40" cy="220" r="2" fill="#FFD700"/>
+<circle cx="360" cy="220" r="2" fill="#FFD700"/>
+<circle cx="100" cy="365" r="2" fill="#FFFFFF" opacity="0.7"/>
+<circle cx="300" cy="365" r="2" fill="#FFFFFF" opacity="0.7"/>
+</svg>

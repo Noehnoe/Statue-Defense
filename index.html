@@ -74,6 +74,14 @@ canvas { display: block; cursor: crosshair; }
 #close-shop:hover { color: #f88; }
 .shop-footer { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; }
 .controls-hint { font-size: 11px; color: #444; }
+.upg-btn {
+  background: #1a2a1a; border: 1px solid #5d5; color: #5d5;
+  padding: 4px 10px; font-family: 'Courier New', monospace; font-size: 11px;
+  cursor: pointer; border-radius: 3px; transition: all 0.15s; white-space: nowrap;
+}
+.upg-btn:hover { background: #5d5; color: #000; }
+.upg-btn.off { background: #1a1a1a; border-color: #444; color: #555; cursor: default; }
+.upg-btn.off:hover { background: #1a1a1a; color: #555; }
 #wave-banner {
   position: absolute; top: 45%; left: 50%; transform: translate(-50%,-50%);
   font-size: 44px; color: #f5c518; text-shadow: 0 0 30px #f5c518, 0 0 60px rgba(245,197,24,0.4);
@@ -81,6 +89,124 @@ canvas { display: block; cursor: crosshair; }
   text-align: center; white-space: nowrap; letter-spacing: 3px;
   font-family: 'Courier New', monospace; font-weight: bold;
 }
+#admin-overlay {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.88); z-index:500; display:none;
+  justify-content:center; align-items:center; pointer-events:all;
+}
+#admin-box {
+  background:#0d0f1a; border:2px solid #f00; border-radius:8px;
+  padding:28px 32px; width:520px; max-height:85vh; overflow-y:auto;
+  color:#fff; font-family:'Courier New',monospace;
+}
+#admin-box h2 { color:#f00; text-align:center; letter-spacing:3px; margin-bottom:20px; font-size:18px; }
+#admin-box h3 { color:#f55; font-size:13px; letter-spacing:2px; margin:18px 0 10px; border-bottom:1px solid #300; padding-bottom:4px; }
+.admin-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:10px; }
+.admin-row label { color:#aaa; font-size:12px; flex:1; }
+.admin-row input[type=number], .admin-row input[type=text] {
+  background:#1a1c2e; border:1px solid #444; color:#fff; padding:5px 8px;
+  font-family:'Courier New',monospace; font-size:13px; width:130px; border-radius:3px;
+}
+.admin-row input:focus { outline:none; border-color:#f55; }
+.admin-btn {
+  background:#1a0000; border:1px solid #f55; color:#f55; padding:5px 14px;
+  font-family:'Courier New',monospace; font-size:12px; cursor:pointer; border-radius:3px;
+  transition:all 0.15s; white-space:nowrap;
+}
+.admin-btn:hover { background:#f55; color:#000; }
+.admin-btn.green { border-color:#5d5; color:#5d5; background:#001a00; }
+.admin-btn.green:hover { background:#5d5; color:#000; }
+.admin-btn.yellow { border-color:#f5c518; color:#f5c518; background:#1a1400; }
+.admin-btn.yellow:hover { background:#f5c518; color:#000; }
+#admin-pin-screen { text-align:center; }
+#admin-pin-screen p { color:#888; font-size:12px; margin-bottom:16px; }
+#admin-pin-input {
+  background:#111; border:2px solid #444; color:#f55; padding:10px 16px;
+  font-family:'Courier New',monospace; font-size:22px; text-align:center;
+  letter-spacing:8px; width:180px; border-radius:4px;
+}
+#admin-pin-input:focus { outline:none; border-color:#f55; }
+#admin-pin-error { color:#f55; font-size:12px; margin-top:8px; min-height:16px; }
+#admin-close { float:right; background:none; border:none; color:#f55; font-size:24px; cursor:pointer; margin:-10px -10px 0 0; }
+#admin-close:hover { color:#f88; }
+
+/* ── Meta-shop overlay ── */
+#meta-shop-overlay {
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.94); z-index:200; display:none;
+  justify-content:center; align-items:flex-start; overflow-y:auto; pointer-events:all;
+}
+#meta-shop-box {
+  background:#0d0f1a; border:2px solid #0af; border-radius:10px;
+  padding:28px 32px; width:660px; max-width:95vw; margin:40px auto;
+  color:#fff; font-family:'Courier New',monospace;
+}
+#meta-shop-box h2 { color:#0af; text-align:center; letter-spacing:3px; margin-bottom:6px; font-size:22px; }
+#meta-shop-box .ms-subtitle { color:#888; text-align:center; font-size:12px; margin-bottom:20px; }
+.ms-currency-bar { display:flex; gap:24px; justify-content:center; margin-bottom:24px; font-size:15px; }
+.ms-currency-bar span { background:#1a1d2e; border:1px solid #333; border-radius:6px; padding:6px 18px; }
+.ms-currency-bar .em { color:#50fa7b; }
+.ms-currency-bar .tk { color:#f5c518; }
+#meta-shop-tabs { display:flex; gap:8px; margin-bottom:18px; }
+.ms-tab { flex:1; padding:9px; background:#111; border:1px solid #333; color:#888;
+  cursor:pointer; border-radius:4px; font-family:'Courier New',monospace; font-size:13px; letter-spacing:1px; }
+.ms-tab.active { border-color:#0af; color:#0af; background:#0a1520; }
+#meta-shop-content { min-height:120px; }
+.ms-section-title { color:#888; font-size:11px; letter-spacing:2px; margin:14px 0 8px; border-bottom:1px solid #1a2030; padding-bottom:4px; }
+.crate-card { background:#111827; border:1px solid #1e3a5f; border-radius:8px; padding:16px 18px;
+  display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+.crate-card .crate-icon { font-size:32px; }
+.crate-card .crate-info { flex:1; }
+.crate-card .crate-name { font-size:15px; color:#0af; font-weight:bold; margin-bottom:4px; }
+.crate-card .crate-desc { font-size:11px; color:#666; }
+.crate-card .crate-cost { font-size:13px; color:#50fa7b; margin-right:10px; }
+.crate-card .crate-btn { padding:8px 18px; background:#0a2040; border:1px solid #0af;
+  color:#0af; cursor:pointer; border-radius:4px; font-family:'Courier New',monospace; font-size:13px; }
+.crate-btn:hover { background:#0af; color:#000; }
+.crate-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.vault-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+.vault-item { background:#111827; border:1px solid #2a3a4a; border-radius:6px; padding:12px 10px;
+  text-align:center; cursor:pointer; transition:border-color 0.15s; }
+.vault-item:hover { border-color:#0af; }
+.vault-item.selected { border-color:#50fa7b; background:#0d2010; }
+.vault-item .vi-icon { font-size:24px; margin-bottom:6px; }
+.vault-item .vi-name { font-size:11px; color:#ccc; margin-bottom:3px; }
+.vault-item .vi-type { font-size:10px; color:#555; }
+.vault-item .vi-qty { font-size:10px; color:#50fa7b; margin-top:3px; }
+.ms-close-btn { float:right; background:none; border:none; color:#0af; font-size:24px; cursor:pointer; margin:-10px -10px 0 0; }
+.ms-close-btn:hover { color:#fff; }
+.ms-back-btn { display:block; width:100%; padding:10px; margin-top:18px; background:#0a1520;
+  border:1px solid #0af; color:#0af; cursor:pointer; border-radius:4px;
+  font-family:'Courier New',monospace; font-size:14px; letter-spacing:1px; }
+.ms-back-btn:hover { background:#0af; color:#000; }
+.perk-card { background:#111827; border:1px solid #2a3a2a; border-radius:8px; padding:14px 16px;
+  display:flex; align-items:center; gap:14px; margin-bottom:10px; }
+.perk-card .pk-icon { font-size:28px; min-width:36px; text-align:center; }
+.perk-card .pk-info { flex:1; }
+.perk-card .pk-name { font-size:14px; color:#f5c518; margin-bottom:3px; }
+.perk-card .pk-desc { font-size:11px; color:#666; margin-bottom:3px; }
+.perk-card .pk-level { font-size:11px; color:#50fa7b; }
+.perk-card .pk-cost { font-size:13px; color:#f5c518; margin-right:10px; white-space:nowrap; }
+.perk-card .pk-btn { padding:8px 16px; background:#201800; border:1px solid #f5c518;
+  color:#f5c518; cursor:pointer; border-radius:4px; font-family:'Courier New',monospace; font-size:13px; white-space:nowrap; }
+.pk-btn:hover { background:#f5c518; color:#000; }
+.pk-btn:disabled { opacity:0.35; cursor:not-allowed; }
+.pk-btn.maxed { border-color:#50fa7b; color:#50fa7b; background:#0d2010; cursor:default; }
+.convert-box { background:#111827; border:1px solid #2a3060; border-radius:8px; padding:16px 18px; margin-bottom:14px; }
+.convert-box h4 { color:#0af; font-size:13px; margin-bottom:10px; letter-spacing:1px; }
+.convert-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.convert-row input { background:#0a0f1a; border:1px solid #333; color:#fff; padding:6px 10px;
+  border-radius:4px; font-family:'Courier New',monospace; font-size:13px; width:90px; }
+.convert-row .cv-btn { padding:7px 16px; background:#0a1520; border:1px solid #0af;
+  color:#0af; cursor:pointer; border-radius:4px; font-family:'Courier New',monospace; font-size:13px; }
+.cv-btn:hover { background:#0af; color:#000; }
+.crate-open-result { background:#0d1f0d; border:2px solid #50fa7b; border-radius:8px;
+  padding:18px; text-align:center; margin-bottom:14px; animation:crateGlow 0.6s ease; }
+@keyframes crateGlow { from{box-shadow:0 0 0 #50fa7b} to{box-shadow:0 0 24px #50fa7b} }
+@keyframes mythicGlow { from{box-shadow:0 0 0 #f0a} to{box-shadow:0 0 32px #f0a} }
+.crate-open-result .cor-icon { font-size:48px; margin-bottom:8px; }
+.crate-open-result .cor-name { font-size:18px; color:#50fa7b; font-weight:bold; margin-bottom:4px; }
+.crate-open-result .cor-desc { font-size:12px; color:#888; }
 </style>
 </head>
 <body>
@@ -89,17 +215,183 @@ canvas { display: block; cursor: crosshair; }
   <div id="wave-banner"></div>
 </div>
 
+<!-- Admin Panel -->
+<div id="admin-overlay">
+  <div id="admin-box">
+    <button id="admin-close" onclick="closeAdmin()">✕</button>
+
+    <!-- PIN screen -->
+    <div id="admin-pin-screen">
+      <h2>⚠ ADMIN ACCESS</h2>
+      <p>Enter PIN to continue</p>
+      <input id="admin-pin-input" type="password" maxlength="4" placeholder="••••" autocomplete="off" oninput="adminCheckPin()">
+      <div id="admin-pin-error"></div>
+    </div>
+
+    <!-- Admin panel (hidden until PIN correct) -->
+    <div id="admin-panel-content" style="display:none">
+      <h2>⚙ ADMIN PANEL</h2>
+
+      <h3>🌊 WAVE</h3>
+      <div class="admin-row">
+        <label>Set Wave</label>
+        <input type="number" id="adm-wave" min="1" max="100" value="1">
+        <button class="admin-btn yellow" onclick="adminSetWave()">Apply</button>
+      </div>
+      <div class="admin-row">
+        <label>Skip to next wave immediately</label>
+        <button class="admin-btn" onclick="adminSkipWave()">Skip Wave</button>
+      </div>
+
+      <h3>💰 RESOURCES</h3>
+      <div class="admin-row">
+        <label>Coins 🪙</label>
+        <input type="number" id="adm-coins" min="0" value="0">
+        <button class="admin-btn yellow" onclick="adminSetCoins()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Add Coins</label>
+        <input type="number" id="adm-addcoins" min="0" value="1000">
+        <button class="admin-btn green" onclick="adminAddCoins()">+ Add</button>
+      </div>
+      <div class="admin-row">
+        <label>Diamonds ◆</label>
+        <input type="number" id="adm-diamonds" min="0" value="0">
+        <button class="admin-btn yellow" onclick="adminSetDiamonds()">Set</button>
+      </div>
+
+      <h3>❤ PLAYER</h3>
+      <div class="admin-row">
+        <label>HP</label>
+        <input type="number" id="adm-hp" min="1" value="100">
+        <button class="admin-btn yellow" onclick="adminSetHp()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Max HP</label>
+        <input type="number" id="adm-maxhp" min="1" value="100">
+        <button class="admin-btn yellow" onclick="adminSetMaxHp()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Full heal</label>
+        <button class="admin-btn green" onclick="adminFullHeal()">Heal to Full</button>
+      </div>
+      <div class="admin-row">
+        <label>Revives</label>
+        <input type="number" id="adm-revives" min="0" max="99" value="1">
+        <button class="admin-btn yellow" onclick="adminSetRevives()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Invincibility (seconds)</label>
+        <input type="number" id="adm-invincible" min="0" value="10">
+        <button class="admin-btn green" onclick="adminInvincible()">Apply</button>
+      </div>
+
+      <h3>🗿 STATUE</h3>
+      <div class="admin-row">
+        <label>Statue HP</label>
+        <input type="number" id="adm-statuehp" min="0" value="1000">
+        <button class="admin-btn yellow" onclick="adminSetStatueHp()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Repair statue to full</label>
+        <button class="admin-btn green" onclick="adminRepairStatue()">Repair</button>
+      </div>
+
+      <h3>💎 VAULT CURRENCY</h3>
+      <div class="admin-row">
+        <label>Emeralds 💎</label>
+        <input type="number" id="adm-emeralds" min="0" value="100">
+        <button class="admin-btn green" onclick="adminAddEmeralds()">+ Add</button>
+      </div>
+      <div class="admin-row">
+        <label>Tokens 🏆</label>
+        <input type="number" id="adm-tokens" min="0" value="500">
+        <button class="admin-btn green" onclick="adminAddTokens()">+ Add</button>
+      </div>
+      <div class="admin-row">
+        <label>Unlock all crate weapons (add to vault)</label>
+        <button class="admin-btn green" onclick="adminUnlockCrateWeapons()">Unlock Crates</button>
+      </div>
+
+      <h3>⚔ UNLOCK</h3>
+      <div class="admin-row">
+        <label>Unlock all weapons</label>
+        <button class="admin-btn green" onclick="adminUnlockWeapons()">Unlock All</button>
+      </div>
+      <div class="admin-row">
+        <label>Max all weapon upgrades</label>
+        <button class="admin-btn green" onclick="adminMaxWeapons()">Max Upgrades</button>
+      </div>
+      <div class="admin-row">
+        <label>Best armor</label>
+        <button class="admin-btn green" onclick="adminBestArmor()">Equip Diamond</button>
+      </div>
+      <div class="admin-row">
+        <label>Fill all potions (x10 each)</label>
+        <button class="admin-btn green" onclick="adminFillPotions()">Fill Potions</button>
+      </div>
+
+      <h3>💀 ENEMIES</h3>
+      <div class="admin-row">
+        <label>Kill all enemies now</label>
+        <button class="admin-btn" onclick="adminKillAll()">Kill All</button>
+      </div>
+      <div class="admin-row">
+        <label>Clear spawn queue</label>
+        <button class="admin-btn" onclick="adminClearQueue()">Clear Queue</button>
+      </div>
+
+      <h3>⚠ DANGER</h3>
+      <div class="admin-row">
+        <label>Destroy statue (game over)</label>
+        <button class="admin-btn" onclick="adminDestroyStatue()">Destroy Statue</button>
+      </div>
+      <div class="admin-row">
+        <label>Reset game</label>
+        <button class="admin-btn" onclick="adminReset()">Reset</button>
+      </div>
+
+      <h3>💥 DELETE ALL PROGRESS</h3>
+      <div class="admin-row">
+        <label>⚠⚠⚠ Permanently delete vault, emeralds, tokens, and all unlocks</label>
+        <button class="admin-btn red" style="background:#cc2222" onclick="adminDeleteProgress()">DELETE PROGRESS</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Meta-Shop Overlay -->
+<div id="meta-shop-overlay">
+  <div id="meta-shop-box">
+    <button class="ms-close-btn" onclick="closeMetaShop()">✕</button>
+    <h2>◈ VAULT SHOP</h2>
+    <p class="ms-subtitle">Spend emeralds earned from runs to unlock powerful gear</p>
+    <div class="ms-currency-bar">
+      <span class="em">💎 <span id="ms-em-display">0</span> Emeralds</span>
+      <span class="tk">🏆 <span id="ms-tk-display">0</span> Tokens</span>
+    </div>
+    <div id="meta-shop-tabs">
+      <button class="ms-tab active" onclick="msTab('crates',this)">📦 Crates</button>
+      <button class="ms-tab" onclick="msTab('perks',this)">⭐ Token Shop</button>
+      <button class="ms-tab" onclick="msTab('vault',this)">🎒 My Vault</button>
+    </div>
+    <div id="meta-shop-content"></div>
+    <button class="ms-back-btn" onclick="closeMetaShop()">← BACK TO MENU</button>
+  </div>
+</div>
+
 <!-- Main Menu -->
 <div id="menu">
   <h1>STATUE DEFENSE</h1>
   <p class="subtitle">Protect the ancient statue through 100 waves</p>
   <button class="menu-btn green" onclick="startGame()">▶ PLAY</button>
+  <button class="menu-btn blue" onclick="openMetaShop()">◈ VAULT SHOP</button>
   <button class="menu-btn" onclick="toggleControls()">CONTROLS</button>
   <div id="controls-info" style="display:none; text-align:center; color:#888; font-size:13px; margin-top:12px; line-height:2.1; background:rgba(255,255,255,0.04); padding:14px 24px; border-radius:6px; border:1px solid #222;">
     <b style="color:#f5c518">WASD</b> — Move &nbsp;|&nbsp; <b style="color:#f5c518">Mouse Click</b> — Attack<br>
     <b style="color:#f5c518">1-9</b> — Switch Weapon &nbsp;|&nbsp; <b style="color:#f5c518">Scroll Wheel</b> — Cycle Weapon<br>
     <b style="color:#f5c518">Numpad 1-9</b> — Use Consumable by slot &nbsp;|&nbsp; <b style="color:#f5c518">Space</b> — Use first consumable<br>
-    <b style="color:#f5c518">F</b> — Open Crafting Table (stand near statue) &nbsp;|&nbsp; <b style="color:#f5c518">ESC</b> — Pause
+    <b style="color:#f5c518">F</b> — Open Crafting Table (stand near statue) &nbsp;|&nbsp; <b style="color:#f5c518">ESC</b> — Soft Pause (move freely, no attacking) &nbsp;|&nbsp; <b style="color:#f5c518">TAB</b> — Cycle Speed (1×/1.5×/2×/3×/5×)
   </div>
 </div>
 
@@ -150,6 +442,55 @@ resizeCanvas();
 const CX = W / 2, CY = H / 2; // arena center
 
 // ============================================================
+// IMAGE LOADER
+// ============================================================
+const IMG = {};
+(function loadImages() {
+  const files = {
+    // Standard weapons
+    sword:        'sword',
+    bow:          'bow',
+    crossbow:     'crossbow',
+    chakram:      'chakram',
+    flail:        'flail',
+    fireball:     'fireball',
+    molotov:      'molotov',
+    icestaff:     'ice_staff',
+    lightning:    'lightning_staff',
+    // Standard projectiles
+    arrow:        'arrow',
+    lightning_bolt:'lightning_bolt',
+    ice_shard:    'ice_shard',
+    // Crate weapons
+    sunlance:     'sun_lance',
+    infernobow:   'inferno_bow',
+    shadowchain:  'shadow_chain',
+    stormstaff:   'storm_staff',
+    reaperblade:  'reaper_blade',
+    voidblade:    'void_blade',
+    soulreaper:   'soul_reaper',
+    abyssalstorm: 'abyssal_storm',
+    doomcannon:   'doom_cannon',
+    godslancer:   'gods_lance',
+    // Crate projectiles
+    // (player loaded separately below)
+    solar_bolt:   'solar_bolt',
+    fire_arrow:   'fire_arrow',
+    lightning_orb:'lightning_orb',
+    cannonball:   'cannonball',
+    disc:         'disc',
+  };
+  for (const [key, file] of Object.entries(files)) {
+    const img = new Image();
+    img.src = `.pic/${file}.svg`;
+    IMG[key] = img;
+  }
+  const playerImg = new Image();
+  playerImg.src = './player.svg';
+  IMG.player = playerImg;
+}());
+
+// ============================================================
 // GAME STATE
 // ============================================================
 let G = null;
@@ -173,6 +514,8 @@ function createGame() {
     paused: false,
     shopOpen: false,
     betweenTimer: 0,
+    gameSpeed: 1,
+    _speedAcc: 0,
     revives: 1,
     shopTab: 'weapons',
     statue: { x: CX, y: CY, hp: 1000, maxHp: 1000 },
@@ -225,6 +568,9 @@ function createPlayer() {
     shield: 0,        // absorb HP
     berserk: 0,
     armor: 'none',    // equipped armor key
+    turretMode: false,
+    turretX: 0, turretY: 0,  // position locked when turret
+    turretWeapon: null,       // weapon key used as turret
   };
 }
 
@@ -274,16 +620,17 @@ const TURRET_DEFS = {
 
 function farmIncome(f) {
   const fd = FARM_DEFS[f.key];
-  return fd.income + (f.upgrades || 0) * fd.incomePerUpgrade;
+  const base = fd.income + (f.upgrades || 0) * fd.incomePerUpgrade;
+  return Math.floor(base * (G && G._farmBonusMult || 1));
 }
 
 // income = coins paid per wave. upgradeCost = cost per level (3 levels max). incomePerUpgrade = bonus per level.
 const FARM_DEFS = {
-  crop:     { name:'Crop Field',    icon:'🌾', color:'#7a9e50', borderColor:'#4a7a20', cost:150,  income:15,  upgradeCost:100, incomePerUpgrade:8,  desc:'Basic field. Earns coins each wave.' },
-  orchard:  { name:'Orchard',       icon:'🍎', color:'#c06030', borderColor:'#804020', cost:350,  income:35,  upgradeCost:220, incomePerUpgrade:18, desc:'Fruit trees. Decent income.' },
-  ranch:    { name:'Ranch',         icon:'🐄', color:'#c8a060', borderColor:'#906030', cost:700,  income:70,  upgradeCost:420, incomePerUpgrade:35, desc:'Livestock ranch. Strong income.' },
-  mine:     { name:'Gold Mine',     icon:'⛏',  color:'#b8a020', borderColor:'#806000', cost:1400, income:140, upgradeCost:800, incomePerUpgrade:70, desc:'Precious metals. High income.' },
-  treasury: { name:'Treasury',      icon:'🏦', color:'#d4a000', borderColor:'#a07000', cost:3000, income:300, upgradeCost:1500,incomePerUpgrade:150,desc:'Maximum income. Very expensive.' },
+  crop:     { name:'Crop Field',    icon:'🌾', color:'#7a9e50', borderColor:'#4a7a20', cost:150,  income:15,  upgradeCost:75,  incomePerUpgrade:12,  desc:'Basic field. Earns coins each wave.' },
+  orchard:  { name:'Orchard',       icon:'🍎', color:'#c06030', borderColor:'#804020', cost:350,  income:35,  upgradeCost:165, incomePerUpgrade:27, desc:'Fruit trees. Decent income.' },
+  ranch:    { name:'Ranch',         icon:'🐄', color:'#c8a060', borderColor:'#906030', cost:700,  income:70,  upgradeCost:315, incomePerUpgrade:52, desc:'Livestock ranch. Strong income.' },
+  mine:     { name:'Gold Mine',     icon:'⛏',  color:'#b8a020', borderColor:'#806000', cost:1400, income:140, upgradeCost:600, incomePerUpgrade:105, desc:'Precious metals. High income.' },
+  treasury: { name:'Treasury',      icon:'🏦', color:'#d4a000', borderColor:'#a07000', cost:3000, income:300, upgradeCost:1125,incomePerUpgrade:225,desc:'Maximum income. Very expensive.' },
 };
 
 const WALL_DEFS = {
@@ -296,6 +643,41 @@ const WALL_DEFS = {
   thorns:   { name:'Thorn Wall',     icon:'🌿', color:'#1a4a1a', borderColor:'#44aa44', cost:500,  hp:800,  maxHp:800,  desc:'Damages enemies that touch it.', thornDmg:15 },
   lava:     { name:'Lava Wall',      icon:'🔥', color:'#8a2000', borderColor:'#ff6020', cost:1000, hp:2000, maxHp:2000, desc:'Burns enemies standing nearby.', lavaDmg:5 },
 };
+
+// ============================================================
+// CRATE WEAPONS  (unlocked via Vault Shop, carried into runs)
+// ============================================================
+// weight = relative drop chance. pools: which crates can drop it ('standard','mythic', or both)
+const CRATE_WD = {
+  sunlance:     { name:'Sun Lance',     icon:'☀',  type:'ranged', baseDmg:95,  range:520, cd:18, speed:14, color:'#ff8',  desc:'Solar javelin with extreme range.',                         crate:true, weight:75,  mythicWeight:0,    rarity:'Common',    rarityColor:'#aaa' },
+  infernobow:   { name:'Inferno Bow',   icon:'🔥',  type:'ranged', baseDmg:80,  range:460, cd:22, speed:12, color:'#f50',  desc:'Flaming arrow with AoE explosion.',                         crate:true, weight:60,  mythicWeight:0,    rarity:'Common',    rarityColor:'#aaa',    aoeR:70 },
+  shadowchain:  { name:'Shadow Chain',  icon:'⛓',  type:'bounce', baseDmg:70,  range:480, cd:28, speed:11, color:'#a0f',  desc:'Bouncing spectral chain — 8 bounces.',                      crate:true, weight:20,  mythicWeight:60,   rarity:'Uncommon',  rarityColor:'#4d4' },
+  stormstaff:   { name:'Storm Staff',   icon:'🌩',  type:'chain',  baseDmg:85,  range:400, cd:30, speed:10, color:'#8ff',  desc:'Chains lightning through 6 enemies.',                       crate:true, weight:15,  mythicWeight:45,   rarity:'Uncommon',  rarityColor:'#4d4',    chains:6, chainR:180 },
+  reaperblade:  { name:'Reaper Blade',  icon:'💀',  type:'spin',   baseDmg:110, range:120, cd:16, color:'#0f8',  desc:'Wide spin that melts everything nearby.',                   crate:true, weight:6,   mythicWeight:18,   rarity:'Rare',      rarityColor:'#48f' },
+  voidblade:    { name:'Void Blade',    icon:'🌑',  type:'melee',  baseDmg:120, range:85,  cd:14, color:'#c0f',  desc:'Tears through reality. Huge melee damage.',                 crate:true, weight:1.5, mythicWeight:4.5,  rarity:'Epic',      rarityColor:'#c0f' },
+  soulreaper:   { name:'Soul Reaper',   icon:'☠',  type:'bounce', baseDmg:200, range:600, cd:20, speed:13, color:'#f00',  desc:'Legendary scythe. Devastating bouncing blades.',           crate:true, weight:0.5, mythicWeight:1.5,  rarity:'Legendary', rarityColor:'#f5c518', bounces:12 },
+  abyssalstorm: { name:'Abyssal Storm', icon:'🌀',  type:'chain',  baseDmg:180, range:500, cd:22, speed:12, color:'#08f',  desc:'Tears open a rift — chains through ALL enemies in range.',  crate:true, weight:0,   mythicWeight:3,    rarity:'Mythic',    rarityColor:'#f0a',    chains:20, chainR:260 },
+  doomcannon:   { name:'Doom Cannon',   icon:'💥',  type:'ranged', baseDmg:350, range:580, cd:45, speed:16, color:'#f84',  desc:'Fires a massive shell with colossal AoE explosion.',        crate:true, weight:0,   mythicWeight:2,    rarity:'Mythic',    rarityColor:'#f0a',    aoeR:130 },
+  godslancer:   { name:"God's Lance",   icon:'✨',  type:'ranged', baseDmg:280, range:700, cd:25, speed:20, color:'#fff',  desc:'Divine spear — blazing fast with infinite piercing range.',  crate:true, weight:0,   mythicWeight:1,    rarity:'Mythic',    rarityColor:'#f0a' },
+};
+
+function rollCrateWeapon(crateId) {
+  const isMythic = crateId === 'mythic';
+  const pool = Object.entries(CRATE_WD).filter(([,w]) => (isMythic ? w.mythicWeight : w.weight) > 0);
+  const total = pool.reduce((s,[,w]) => s + (isMythic ? w.mythicWeight : w.weight), 0);
+  let r = Math.random() * total;
+  for (const [key, w] of pool) {
+    r -= isMythic ? w.mythicWeight : w.weight;
+    if (r <= 0) return key;
+  }
+  return pool[pool.length - 1][0];
+}
+
+// Crate definitions
+const CRATE_DEFS = [
+  { id:'standard', name:'Standard Crate', icon:'📦', cost:10,  desc:'1 random Vault weapon. Includes Commons.' },
+  { id:'mythic',   name:'Mythic Crate',   icon:'🔮', cost:50,  desc:'No Commons. 3× better odds + 3 exclusive Mythic weapons.' },
+];
 
 // ============================================================
 // ARMOR DEFINITIONS
@@ -413,6 +795,8 @@ function scaleEnemy(type, level) {
     atkCd: 0,
     kb: { x: 0, y: 0 },
     id: Math.random().toString(36).slice(2),
+    eyeDir: Math.random() * Math.PI * 2,
+    eyeChangeTimer: 0,
   };
 }
 
@@ -420,7 +804,7 @@ function scaleEnemy(type, level) {
 // INPUT
 // ============================================================
 const keys = {};
-const mouse = { x: W/2, y: H/2, down: false, justClicked: false };
+const mouse = { x: W/2, y: H/2, down: false, justClicked: false, spacePressed: false };
 
 window.addEventListener('keydown', e => {
   if (keys[e.code]) return; // ignore repeat
@@ -434,15 +818,15 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyF') {
     e.preventDefault();
     if (G.placing) { G.placing = null; return; }
-    // Open crafting table if near statue center
+    // Open crafting table if near statue center, or anywhere when soft paused
     const p = G.player;
     const dist = Math.hypot(p.x - CX, p.y - CY);
-    if (dist < 140) {
+    if (G.paused || dist < 140) {
       if (G.shopOpen) closeShop();
       else openShop();
     }
   }
-  if (e.code === 'Space')  { if (G.phase === 'wave') useConsumable(); e.preventDefault(); }
+  if (e.code === 'Tab')    { e.preventDefault(); if (G.phase !== 'gameover' && G.phase !== 'victory') cycleGameSpeed(); }
   // Number row — switch weapons
   if (e.code === 'Digit1') switchWeapon(0);
   if (e.code === 'Digit2') switchWeapon(1);
@@ -459,8 +843,23 @@ window.addEventListener('keydown', e => {
     useConsumableBySlot(parseInt(numpadMatch[1]) - 1);
     e.preventDefault();
   }
+  // Turret mode
+  if (e.code === 'Period') {
+    e.preventDefault();
+    toggleTurretMode();
+  }
+  // Space attack
+  if (e.code === 'Space') {
+    mouse.spacePressed = true;
+    e.preventDefault();
+  }
+  // Admin panel
+  if (e.key === '*') { openAdmin(); e.preventDefault(); }
 });
-window.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (e.code === 'Space') mouse.spacePressed = false;
+});
 canvas.addEventListener('wheel', e => {
   if (!G) return;
   e.preventDefault();
@@ -469,32 +868,89 @@ canvas.addEventListener('wheel', e => {
   G.player.selWeapon = (G.player.selWeapon + (e.deltaY > 0 ? 1 : -1) + weapons.length) % weapons.length;
 }, { passive: false });
 
+// Drag state for hotbar reordering
+let _dragIdx = null;      // index of slot being dragged
+let _dragHoverIdx = null; // index of slot being hovered over during drag
+
+function hotbarSlotAt(mx, my) {
+  if (!G || !G._hotbar) return null;
+  const { slotW, slotH, gap, slotStartX, slotY, count } = G._hotbar;
+  if (my < slotY || my > slotY + slotH) return null;
+  for (let i = 0; i < count; i++) {
+    const sx = slotStartX + i * (slotW + gap);
+    if (mx >= sx && mx <= sx + slotW) return i;
+  }
+  return null;
+}
+
 canvas.addEventListener('mousemove', e => {
   const r = canvas.getBoundingClientRect();
   mouse.x = (e.clientX - r.left) * (W / r.width);
   mouse.y = (e.clientY - r.top)  * (H / r.height);
+  if (_dragIdx !== null) {
+    _dragHoverIdx = hotbarSlotAt(mouse.x, mouse.y);
+    canvas.style.cursor = 'grabbing';
+  } else {
+    const overSlot = hotbarSlotAt(mouse.x, mouse.y);
+    canvas.style.cursor = overSlot !== null ? 'grab' : 'crosshair';
+  }
 });
 canvas.addEventListener('mousedown', e => {
   if (e.button !== 0) return;
   const r = canvas.getBoundingClientRect();
   const wx = (e.clientX - r.left) * (W / r.width);
   const wy = (e.clientY - r.top)  * (H / r.height);
-  if (G && G.placing && handlePlacementClick(wx, wy)) return; // consumed by placement
+  if (G && G.placing && handlePlacementClick(wx, wy)) return;
+  // Start drag if clicking on a hotbar slot
+  const slot = hotbarSlotAt(wx, wy);
+  if (slot !== null && G && G.player.weapons[slot]) {
+    _dragIdx = slot;
+    _dragHoverIdx = slot;
+    return; // don't also set mouse.down / fire weapon
+  }
   mouse.down = true;
   mouse.justClicked = true;
 });
-canvas.addEventListener('mouseup',   e => { if (e.button === 0) mouse.down = false; });
+canvas.addEventListener('mouseup', e => {
+  if (e.button !== 0) return;
+  // Finish drag — swap weapons
+  if (_dragIdx !== null && _dragHoverIdx !== null && _dragHoverIdx !== _dragIdx && G) {
+    const w = G.player.weapons;
+    [w[_dragIdx], w[_dragHoverIdx]] = [w[_dragHoverIdx], w[_dragIdx]];
+    // Keep selected weapon index pointing at same weapon
+    if (G.player.selWeapon === _dragIdx) G.player.selWeapon = _dragHoverIdx;
+    else if (G.player.selWeapon === _dragHoverIdx) G.player.selWeapon = _dragIdx;
+  }
+  _dragIdx = null;
+  _dragHoverIdx = null;
+  mouse.down = false;
+});
 
 function switchWeapon(idx) {
   if (G && G.player.weapons[idx]) G.player.selWeapon = idx;
 }
 
+function toggleTurretMode() {
+  if (!G || G.phase !== 'wave') return;
+  const p = G.player;
+  if (p.turretMode) {
+    p.turretMode = false;
+  } else {
+    p.turretMode = true;
+    p.turretX = p.x;
+    p.turretY = p.y;
+    p.turretWeapon = p.weapons[p.selWeapon];
+  }
+}
+
 function onEscape() {
+  if (document.getElementById('admin-overlay').style.display !== 'none') { closeAdmin(); return; }
   if (G.phase === 'gameover' || G.phase === 'victory') return;
   if (G.placing) { G.placing = null; return; }
   if (G.shopOpen) { closeShop(); return; }
-  // ESC just pauses (no shop)
   G.paused = !G.paused;
+  G.gameSpeed = 1;
+  G._speedAcc = 0;
 }
 
 // ============================================================
@@ -550,25 +1006,88 @@ function renderShop() {
       content.appendChild(div);
     }
 
+    // Vault weapons section
+    const vaultKeys = getVaultWeaponsForRun();
+    if (vaultKeys.length > 0) {
+      const hdr = document.createElement('div');
+      hdr.style.cssText = 'grid-column:1/-1;color:#0af;font-size:11px;letter-spacing:2px;padding:10px 0 4px;border-top:1px solid #1a2030;margin-top:4px;';
+      hdr.textContent = '◈ VAULT WEAPONS';
+      content.appendChild(hdr);
+      for (const key of vaultKeys) {
+        const cw = CRATE_WD[key];
+        if (!cw) continue;
+        const owned = p.weapons.includes(key);
+        const lv = p.upgrades[key] || 0;
+        const cost = owned ? 80 + lv * 55 : 0;
+        const affordable = owned ? coins >= cost : true;
+        const div = mkShopItem(
+          `${cw.icon} ${cw.name}`,
+          owned ? `<span class="level-badge">Lv${lv+1}</span>` : '<span style="color:#50fa7b;font-size:10px;">VAULT</span>',
+          cw.desc,
+          `DMG ${cw.baseDmg + lv*8} | CD ${Math.max(8, cw.cd - lv*4)}f`,
+          owned ? `🪙 Upgrade: ${cost}` : `FREE (from vault)`,
+          false,
+          owned,
+          affordable
+        );
+        if (affordable) div.onclick = () => buyVaultWeapon(key);
+        content.appendChild(div);
+      }
+    }
+
   } else if (_shopTab === 'upgrades') {
     title.textContent = `UPGRADES  🪙 ${coins}`;
     content.className = 'shop-grid';
+
     const upgList = [];
     // Sword upgrades
-    const sw = p.upgrades.sword;
-    upgList.push({ name:'Sharper Blade', desc:`+8 sword damage (${WD.sword.baseDmg + (sw+1)*8} dmg)`, cost:40+sw*30, action:()=>{ p.upgrades.sword++; } });
-    upgList.push({ name:'Swift Strikes', desc:`-4 sword cooldown (${Math.max(8,WD.sword.cd-(sw+1)*4)}f)`, cost:50+sw*35, action:()=>{ p.upgrades.sword++; } });
-    upgList.push({ name:'Long Reach',    desc:'+12 sword range', cost:45+sw*28, action:()=>{ p.upgrades.sword++; } });
+    const sw = p.upgrades.sword || 0;
+    upgList.push({ name:'Sharper Blade', desc:`+8 sword dmg per level`, baseCost:40, costPerLv:30, action:(n)=>{ p.upgrades.sword=(p.upgrades.sword||0)+n; } });
+    upgList.push({ name:'Swift Strikes',  desc:`-4 sword cooldown per level`, baseCost:50, costPerLv:35, action:(n)=>{ p.upgrades.sword=(p.upgrades.sword||0)+n; } });
+    upgList.push({ name:'Long Reach',     desc:'+12 sword range per level', baseCost:45, costPerLv:28, action:(n)=>{ p.upgrades.sword=(p.upgrades.sword||0)+n; } });
     // Owned weapon upgrades
     p.weapons.filter(k=>k!=='sword').forEach(key=>{
       const lv = p.upgrades[key] || 0;
-      const cost = 65 + lv * 48;
-      upgList.push({ name:`Upgrade ${WD[key].name}`, desc:`+8 dmg, -4 cd (Lv${lv+1}→${lv+2})`, cost, action:()=>{ p.upgrades[key]++; } });
+      const wd = WD[key] || CRATE_WD[key];
+      if (!wd) return;
+      upgList.push({ name:`${wd.icon} ${wd.name}`, desc:`+8 dmg, -4 cd per level (currently Lv${lv})`, baseCost:65, costPerLv:48, lv, action:(n)=>{ p.upgrades[key]=(p.upgrades[key]||0)+n; } });
     });
+
     upgList.forEach(u => {
-      const affordable = coins >= u.cost;
-      const div = mkShopItem(u.name, '', u.desc, '', `🪙 ${u.cost}`, false, false, affordable);
-      if (affordable) div.onclick = () => { G.coins -= u.cost; u.action(); renderShop(); };
+      const lv = u.lv || sw;
+      const cost1   = u.baseCost + lv * u.costPerLv;
+      // For multi-buy, sum the costs across the next N levels
+      let cost10 = 0; for (let i=0;i<10;i++)  cost10 += u.baseCost + (lv+i)*u.costPerLv;
+      let cost100= 0; for (let i=0;i<100;i++) cost100 += u.baseCost + (lv+i)*u.costPerLv;
+
+      const can1   = coins >= cost1;
+      const can10  = coins >= cost10;
+      const can100 = coins >= cost100;
+
+      const div = document.createElement('div');
+      div.className = 'shop-item' + (can1 ? '' : ' cant-afford');
+      div.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
+      div.innerHTML = `
+        <h4 style="margin:0">${u.name}</h4>
+        <p style="color:#99a;font-size:11px">${u.desc}</p>
+        <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+          <button class="upg-btn${can1?'':' off'}"   data-n="1"   data-cost="${cost1}"  >1x  🪙${cost1}</button>
+          <button class="upg-btn${can10?'':' off'}"  data-n="10"  data-cost="${cost10}" >10x 🪙${cost10}</button>
+          <button class="upg-btn${can100?'':' off'}" data-n="100" data-cost="${cost100}">100x 🪙${cost100}</button>
+        </div>`;
+      div.querySelectorAll('.upg-btn').forEach(btn => {
+        if (!btn.classList.contains('off')) {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const n    = parseInt(btn.dataset.n);
+            const cost = parseInt(btn.dataset.cost);
+            if (G.coins < cost) return;
+            G.coins -= cost;
+            u.action(n);
+            renderShop();
+          });
+        }
+      });
       content.appendChild(div);
     });
 
@@ -828,6 +1347,26 @@ function buyWeapon(key) {
   renderShop();
 }
 
+function buyVaultWeapon(key) {
+  const p = G.player;
+  const owned = p.weapons.includes(key);
+  const lv = p.upgrades[key] || 0;
+  if (!owned) {
+    // equip for free — vault weapons are permanent, never consumed
+    const vk = getVaultWeaponsForRun();
+    if (!vk.includes(key)) return;
+    p.weapons.push(key);
+    p.upgrades[key] = 1;
+  } else {
+    // upgrade costs coins
+    const cost = 80 + lv * 55;
+    if (G.coins < cost) return;
+    G.coins -= cost;
+    p.upgrades[key]++;
+  }
+  renderShop();
+}
+
 function buyConsumable(key) {
   const cost = CD[key].cost;
   if (G.coins < cost) return;
@@ -1022,7 +1561,7 @@ function applyConsumable(key) {
 // ATTACK
 // ============================================================
 function weaponStats(key) {
-  const base = WD[key];
+  const base = WD[key] || CRATE_WD[key];
   const lv = G.player.upgrades[key] || 0;
   const enc = G.enchants;
   const p = G.player;
@@ -1033,14 +1572,17 @@ function weaponStats(key) {
     ...base,
     dmg: (base.baseDmg + lv * 8) * enc.damageMult * potionMult,
     cd:  Math.max(8, Math.floor((base.cd - lv * 4) / enc.atkSpeed)),
-    range: base.range + lv * (base.type==='melee'||base.type==='spin' ? 12 : 22),
+    range: base.type==='melee'||base.type==='spin'
+      ? Math.min(base.range + lv * 12, 300)
+      : base.range + lv * 22,
+    bounces: base.bounces != null ? base.bounces + lv * 2 : undefined,
   };
 }
 
 function doAttack() {
   const p = G.player;
   if (p.atkCd > 0) return;
-  const key = p.weapons[p.selWeapon];
+  const key = p.turretMode ? p.turretWeapon : p.weapons[p.selWeapon];
   const ws = weaponStats(key);
   const dx = mouse.x - p.x, dy = mouse.y - p.y;
   const dist = Math.hypot(dx, dy) || 1;
@@ -1067,6 +1609,7 @@ function doAttack() {
         dmg, timer: Math.ceil(ws.range / (ws.speed||7)),
         owner:'player',
         bounces: ws.bounces || 0,
+        targetId: null,
         chains:  ws.chains  || 0,
         chainR:  ws.chainR  || 0,
         aoeR:    ws.aoeR    || 0,
@@ -1117,7 +1660,7 @@ function fireProjectileAt(sx, sy, tx, ty, opts) {
 // ============================================================
 function applyHit(e, dmg, nx, ny) {
   e.hp -= dmg;
-  spawnBurst(e.x, e.y, '#f33', Math.max(3, Math.floor(dmg/8)));
+  spawnBurst(e.x, e.y, '#f33', 4);
   const kbPow = 6 * G.enchants.knockback;
   e.kb.x = nx * kbPow;
   e.kb.y = ny * kbPow;
@@ -1335,6 +1878,36 @@ function spawnEnemyProjectile(e, nx, ny) {
 function updateProjectiles() {
   for (let i = G.projectiles.length - 1; i >= 0; i--) {
     const proj = G.projectiles[i];
+
+    // Chakram homing: steer toward locked target each frame
+    if (proj.type === 'chakram' && proj.targetId != null) {
+      const tgt = G.enemies.find(e => e.id === proj.targetId);
+      if (!tgt) {
+        proj.targetId = null;
+      } else {
+        const tdx = tgt.x - proj.x, tdy = tgt.y - proj.y;
+        const td = Math.hypot(tdx, tdy) || 1;
+        const spd = proj.speed || 9;
+        proj.vx = (tdx / td) * spd;
+        proj.vy = (tdy / td) * spd;
+        // Close enough — apply hit directly without waiting for overlap check
+        if (td < tgt.size + proj.size + spd) {
+          proj.targetId = null;
+          if (!proj.hitIds.has(tgt.id)) {
+            proj.hitIds.add(tgt.id);
+            applyHit(tgt, proj.dmg, tdx / td, tdy / td);
+            proj.dmg *= 0.95;
+            proj.bounces--;
+            if (proj.bounces <= 0) {
+              G.projectiles.splice(i, 1);
+              continue;
+            }
+            bounceChakram(proj, tgt);
+          }
+        }
+      }
+    }
+
     proj.x += proj.vx;
     proj.y += proj.vy;
     proj.timer--;
@@ -1383,9 +1956,9 @@ function updateProjectiles() {
             consumed = true; break;
           case 'chakram':
             applyHit(e, proj.dmg, dx/nd, dy/nd);
+            proj.dmg *= 0.95;
             proj.bounces--;
             if (proj.bounces <= 0) { consumed = true; break; }
-            // Bounce toward nearest unhit
             bounceChakram(proj, e);
             break;
           default:
@@ -1427,15 +2000,21 @@ function updateProjectiles() {
 }
 
 function bounceChakram(proj, fromEnemy) {
-  let best = null, bestD = 999;
+
+  let best = null, bestD = Infinity;
   for (const e of G.enemies) {
     if (proj.hitIds.has(e.id)) continue;
     const d = Math.hypot(e.x - fromEnemy.x, e.y - fromEnemy.y);
     if (d < bestD) { best = e; bestD = d; }
   }
-  if (!best) { proj.bounces = 0; return; }
-  const dx = best.x - proj.x, dy = best.y - proj.y, d = Math.hypot(dx, dy)||1;
-  proj.vx = (dx/d) * 9; proj.vy = (dy/d) * 9;
+  if (!best) { proj.bounces = 0; proj.targetId = null; return; }
+
+  // Lock onto target — homing block will steer each frame for guaranteed hit
+  proj.targetId = best.id;
+  const spd = proj.speed || 9;
+  const dx = best.x - proj.x, dy = best.y - proj.y, d = Math.hypot(dx, dy) || 1;
+  proj.vx = (dx / d) * spd;
+  proj.vy = (dy / d) * spd;
 }
 
 function explodeAoe(x, y, r, dmg) {
@@ -1686,15 +2265,18 @@ function updatePlayer() {
   const speedMult = (p.boosted > 0 ? 1.5 : 1) * (p.berserk > 0 ? 1.5 : 1) * (p.speedBuff > 0 ? 1 + p.speedBuffAmt/p.speed : 1);
   const spd = (p.speed + enc.moveSpeed) * speedMult;
 
-  let mx = 0, my = 0;
-  if (keys['KeyW']||keys['ArrowUp'])    my--;
-  if (keys['KeyS']||keys['ArrowDown'])  my++;
-  if (keys['KeyA']||keys['ArrowLeft'])  mx--;
-  if (keys['KeyD']||keys['ArrowRight']) mx++;
-  if (mx && my) { mx *= 0.7071; my *= 0.7071; }
+  // Turret mode or soft pause: locked position, can't move
+  if (!p.turretMode && !G.paused) {
+    let mx = 0, my = 0;
+    if (keys['KeyW']||keys['ArrowUp'])    my--;
+    if (keys['KeyS']||keys['ArrowDown'])  my++;
+    if (keys['KeyA']||keys['ArrowLeft'])  mx--;
+    if (keys['KeyD']||keys['ArrowRight']) mx++;
+    if (mx && my) { mx *= 0.7071; my *= 0.7071; }
 
-  p.x = clamp(p.x + mx*spd, p.w/2, W - p.w/2);
-  p.y = clamp(p.y + my*spd, p.h/2, H - p.h/2);
+    p.x = clamp(p.x + mx*spd, p.w/2, W - p.w/2);
+    p.y = clamp(p.y + my*spd, p.h/2, H - p.h/2);
+  }
   p.aimAngle = Math.atan2(mouse.y - p.y, mouse.x - p.x);
 
   if (p.atkCd > 0) p.atkCd--;
@@ -1710,8 +2292,26 @@ function updatePlayer() {
     }
   }
 
-  // Attack
-  if (mouse.down) doAttack();
+  // Attack — blocked while paused, or auto if in turret mode, or with space key
+  if (!G.paused) {
+    if (p.turretMode) {
+      // Turret: auto-attack nearest enemy
+      if (G.enemies.length > 0) {
+        let nearest = null, minDist = Infinity;
+        for (const e of G.enemies) {
+          const d = Math.hypot(e.x - p.x, e.y - p.y);
+          if (d < minDist) { minDist = d; nearest = e; }
+        }
+        if (nearest) {
+          mouse.x = nearest.x;
+          mouse.y = nearest.y;
+          doAttack();
+        }
+      }
+    } else if (mouse.down || mouse.spacePressed) {
+      doAttack();
+    }
+  }
   mouse.justClicked = false;
 }
 
@@ -1931,12 +2531,19 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(2, p.h/2+2, 11, 4, 0, 0, Math.PI*2); ctx.fill();
   ctx.globalAlpha = p.stealthed>0 ? 0.28 : 1;
 
-  // Body
-  ctx.rotate(p.aimAngle);
-  ctx.fillStyle = '#3a7fff';
-  ctx.strokeStyle = '#1a5fdd';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(0, 0, p.w/2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // Body — always faces up, use sprite if loaded
+  if (IMG.player?.complete && IMG.player.naturalWidth) {
+    const ds = p.w * 2.5; // draw larger than hitbox
+    ctx.drawImage(IMG.player, -ds/2, -ds/2, ds, ds);
+  } else {
+    ctx.fillStyle = '#3a7fff';
+    ctx.strokeStyle = '#1a5fdd';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, p.w/2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // Visor / eye
+    ctx.fillStyle = '#a0d0ff';
+    ctx.beginPath(); ctx.arc(p.w/4, -2, 5, 0, Math.PI*2); ctx.fill();
+  }
 
   // Armor ring
   const armorDef = ARMOR_DEFS[p.armor];
@@ -1946,20 +2553,173 @@ function drawPlayer() {
     ctx.beginPath(); ctx.arc(0, 0, p.w/2 + 4, 0, Math.PI*2); ctx.stroke();
   }
 
-  // Visor / eye
-  ctx.fillStyle = '#a0d0ff';
-  ctx.beginPath(); ctx.arc(p.w/4, -2, 5, 0, Math.PI*2); ctx.fill();
+  // Turret mode indicator
+  if (p.turretMode) {
+    ctx.strokeStyle = '#f0f';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, p.w/2 + 12, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
-  // Weapon
-  const wKey = p.weapons[p.selWeapon];
-  if (WD[wKey]) {
-    const w = WD[wKey];
-    ctx.fillStyle = w.color;
-    if (w.type==='melee'||w.type==='spin') {
-      ctx.strokeStyle = w.color; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(p.w/2-4,0); ctx.lineTo(p.w/2+16,0); ctx.stroke();
-    } else {
-      ctx.fillRect(p.w/2-3, -3, 15, 6);
+  // Weapon — positioned at right hand, follows mouse but clamped near player
+  const wKey = p.turretMode ? p.turretWeapon : p.weapons[p.selWeapon];
+  // Calculate direction to mouse
+  const dx = mouse.x - p.x, dy = mouse.y - p.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const nx = dx / dist, ny = dy / dist;
+  // Weapon distance from player (clamped to 20px max)
+  const weaponDist = Math.min(20, Math.max(10, dist * 0.3));
+  const handX = nx * weaponDist;
+  const handY = ny * weaponDist;
+  // Attack swing: when cooldown is active (just attacked), arm extends
+  const attackProg = Math.max(0, 1 - p.atkCd / (weaponStats(wKey)?.cooldown || 100));
+  const ox = handX + (attackProg > 0.1 ? nx * attackProg * 8 : 0);
+  const oy = handY + (attackProg > 0.1 ? ny * attackProg * 8 : 0);
+  if (WD[wKey] || CRATE_WD[wKey]) {
+    switch(wKey) {
+      case 'sword':
+        if (IMG.sword?.complete && IMG.sword.naturalWidth)
+          ctx.drawImage(IMG.sword, ox-2, oy-10, 28, 20);
+        else {
+          ctx.strokeStyle='#d0d8e8'; ctx.lineWidth=3;
+          ctx.beginPath(); ctx.moveTo(ox-2,oy); ctx.lineTo(ox+20,oy); ctx.stroke();
+          ctx.strokeStyle='#888'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(ox+2,oy-5); ctx.lineTo(ox+2,oy+5); ctx.stroke();
+        }
+        break;
+      case 'flail':
+        if (IMG.flail?.complete && IMG.flail.naturalWidth)
+          ctx.drawImage(IMG.flail, ox-2, oy-10, 30, 20);
+        else {
+          ctx.strokeStyle='#8B4513'; ctx.lineWidth=3;
+          ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+10,oy); ctx.stroke();
+          ctx.strokeStyle='#aaa'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(ox+10,oy); ctx.lineTo(ox+18,oy-6); ctx.stroke();
+          ctx.fillStyle='#888'; ctx.strokeStyle='#555'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.arc(ox+18,oy-6,5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(ox+18+Math.cos(a)*5,oy-6+Math.sin(a)*5);ctx.lineTo(ox+18+Math.cos(a)*8,oy-6+Math.sin(a)*8);ctx.strokeStyle='#ccc';ctx.lineWidth=1;ctx.stroke();}
+        }
+        break;
+      case 'bow': {
+        if (IMG.bow?.complete && IMG.bow.naturalWidth)
+          ctx.drawImage(IMG.bow, ox-4, oy-12, 30, 24);
+        else {
+          ctx.strokeStyle='#c8a060'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(ox-4,oy); ctx.lineTo(ox+20,oy); ctx.stroke();
+          ctx.fillStyle='#bbb';
+          ctx.beginPath(); ctx.moveTo(ox+20,oy); ctx.lineTo(ox+14,oy-3); ctx.lineTo(ox+14,oy+3); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle='#e55'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(ox-4,oy); ctx.lineTo(ox+1,oy-4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox-4,oy); ctx.lineTo(ox+1,oy+4); ctx.stroke();
+          ctx.strokeStyle='#8B4513'; ctx.lineWidth=2.5;
+          ctx.beginPath(); ctx.arc(ox+8,oy,12,-Math.PI*0.55,Math.PI*0.55); ctx.stroke();
+          ctx.strokeStyle='#ddd'; ctx.lineWidth=1;
+          const bx=ox+8, blen=12, ba=Math.PI*0.55;
+          ctx.beginPath();
+          ctx.moveTo(bx+blen*Math.cos(Math.PI-ba),oy+blen*Math.sin(ba));
+          ctx.lineTo(ox-4,oy);
+          ctx.lineTo(bx+blen*Math.cos(Math.PI+ba),oy-blen*Math.sin(ba));
+          ctx.stroke();
+        }
+        break; }
+      case 'crossbow': {
+        if (IMG.crossbow?.complete && IMG.crossbow.naturalWidth)
+          ctx.drawImage(IMG.crossbow, ox-2, oy-12, 32, 24);
+        else {
+          ctx.strokeStyle='#c8a060'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(ox-2,oy); ctx.lineTo(ox+22,oy); ctx.stroke();
+          ctx.fillStyle='#ccc';
+          ctx.beginPath(); ctx.moveTo(ox+22,oy); ctx.lineTo(ox+16,oy-3); ctx.lineTo(ox+16,oy+3); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle='#88f'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(ox-2,oy); ctx.lineTo(ox+3,oy-4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox-2,oy); ctx.lineTo(ox+3,oy+4); ctx.stroke();
+          ctx.fillStyle='#5a3010'; ctx.strokeStyle='#3a1808'; ctx.lineWidth=1.5;
+          ctx.fillRect(ox,oy-3,14,6);
+          ctx.strokeStyle='#8B4513'; ctx.lineWidth=2.5;
+          ctx.beginPath(); ctx.moveTo(ox+8,oy-10); ctx.lineTo(ox+8,oy+10); ctx.stroke();
+          ctx.strokeStyle='#ddd'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(ox+8,oy-10); ctx.lineTo(ox+3,oy); ctx.lineTo(ox+8,oy+10); ctx.stroke();
+        }
+        break; }
+      case 'fireball':
+        // Staff with glowing orb
+        ctx.strokeStyle='#8B4513'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+14,oy); ctx.stroke();
+        ctx.shadowColor='#f84'; ctx.shadowBlur=8;
+        ctx.fillStyle='#f84';
+        ctx.beginPath(); ctx.arc(ox+18,oy,6,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur=0;
+        break;
+      case 'molotov':
+        // Bottle shape
+        ctx.fillStyle='#6a9'; ctx.strokeStyle='#3a6'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.ellipse(ox+14,oy,6,4,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#fa0';
+        ctx.fillRect(ox+9,oy-2,5,4); // neck
+        ctx.fillStyle='#f60';
+        ctx.beginPath(); ctx.arc(ox+8,oy,3,0,Math.PI*2); ctx.fill(); // flame
+        break;
+      case 'icestaff':
+        if (IMG.icestaff?.complete && IMG.icestaff.naturalWidth) {
+          ctx.shadowColor='#8cf'; ctx.shadowBlur=10;
+          ctx.drawImage(IMG.icestaff, ox-2, oy-12, 30, 24); ctx.shadowBlur=0;
+        } else {
+          ctx.strokeStyle='#6af'; ctx.lineWidth=2.5;
+          ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+14,oy); ctx.stroke();
+          ctx.shadowColor='#8cf'; ctx.shadowBlur=10; ctx.strokeStyle='#cef'; ctx.lineWidth=2;
+          for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.beginPath();ctx.moveTo(ox+18,oy);ctx.lineTo(ox+18+Math.cos(a)*7,oy+Math.sin(a)*7);ctx.stroke();}
+          ctx.shadowBlur=0;
+        }
+        break;
+      case 'lightning':
+        if (IMG.lightning?.complete && IMG.lightning.naturalWidth) {
+          ctx.shadowColor='#ff8'; ctx.shadowBlur=10;
+          ctx.drawImage(IMG.lightning, ox-2, oy-12, 30, 24); ctx.shadowBlur=0;
+        } else {
+          ctx.strokeStyle='#8B4513'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+12,oy); ctx.stroke();
+          ctx.shadowColor='#ff8'; ctx.shadowBlur=10; ctx.strokeStyle='#ff8'; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(ox+12,oy-4); ctx.lineTo(ox+16,oy); ctx.lineTo(ox+13,oy+2); ctx.lineTo(ox+20,oy+5); ctx.stroke();
+          ctx.shadowBlur=0;
+        }
+        break;
+      case 'chakram':
+        if (IMG.chakram?.complete && IMG.chakram.naturalWidth) {
+          ctx.rotate(G.frameCount * 0.1);
+          ctx.shadowColor='#8df'; ctx.shadowBlur=8;
+          ctx.drawImage(IMG.chakram, -10, -10, 20, 20); ctx.shadowBlur=0;
+        } else {
+          ctx.strokeStyle='#8df'; ctx.lineWidth=3;
+          ctx.beginPath(); ctx.arc(ox+10,oy,8,0,Math.PI*2); ctx.stroke();
+          ctx.strokeStyle='rgba(200,240,255,0.6)'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(ox+2,oy); ctx.lineTo(ox+18,oy);
+          ctx.moveTo(ox+10,oy-8); ctx.lineTo(ox+10,oy+8); ctx.stroke();
+        }
+        break;
+      // ── Crate weapon sprites ──────────────────────────
+      case 'sunlance': case 'infernobow': case 'shadowchain':
+      case 'stormstaff': case 'reaperblade': case 'voidblade':
+      case 'soulreaper': case 'abyssalstorm': case 'doomcannon':
+      case 'godslancer': {
+        const wi = IMG[wKey];
+        if (wi && wi.complete && wi.naturalWidth) {
+          const cw = CRATE_WD[wKey];
+          ctx.shadowColor = cw.color; ctx.shadowBlur = 10;
+          ctx.drawImage(wi, ox - 2, oy-10, 32, 20);
+          ctx.shadowBlur = 0;
+        } else {
+          const cw = CRATE_WD[wKey];
+          ctx.fillStyle = cw.color; ctx.shadowColor = cw.color; ctx.shadowBlur = 8;
+          ctx.fillRect(ox-2,oy-3,16,6); ctx.shadowBlur=0;
+        }
+        break; }
+      default:
+        ctx.fillStyle=(WD[wKey]||CRATE_WD[wKey])?.color||'#aaa';
+        ctx.shadowColor=(WD[wKey]||CRATE_WD[wKey])?.color||'#aaa';
+        ctx.shadowBlur=8;
+        ctx.fillRect(ox-2,oy-3,16,6);
+        ctx.shadowBlur=0;
     }
   }
 
@@ -2022,8 +2782,16 @@ function drawEnemies() {
       ctx.beginPath(); ctx.arc(0,0,e.size,0,Math.PI*2); ctx.fill(); ctx.stroke();
     }
 
-    // Eyes
+    // Eyes — look in random directions
     const ew = e.size*0.22;
+    e.eyeChangeTimer++;
+    if (e.eyeChangeTimer > 60) {
+      e.eyeDir = Math.random() * Math.PI * 2;
+      e.eyeChangeTimer = 0;
+    }
+    const eyePupilOffX = Math.cos(e.eyeDir) * ew * 0.3;
+    const eyePupilOffY = Math.sin(e.eyeDir) * ew * 0.3;
+
     if (e.type === 'wraith') {
       ctx.shadowColor = '#60aaff'; ctx.shadowBlur = 10;
       ctx.fillStyle = '#b0dfff';
@@ -2035,8 +2803,38 @@ function drawEnemies() {
       ctx.beginPath(); ctx.arc(-ew*1.1,-ew*0.9,ew,0,Math.PI*2);
       ctx.arc(ew*1.1,-ew*0.9,ew,0,Math.PI*2); ctx.fill();
       ctx.fillStyle='#111';
-      ctx.beginPath(); ctx.arc(-ew*0.9,-ew*0.9,ew*0.5,0,Math.PI*2);
-      ctx.arc(ew*1.3,-ew*0.9,ew*0.5,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-ew*0.9-eyePupilOffX,-ew*0.9-eyePupilOffY,ew*0.5,0,Math.PI*2);
+      ctx.arc(ew*1.3+eyePupilOffX,-ew*0.9-eyePupilOffY,ew*0.5,0,Math.PI*2); ctx.fill();
+    }
+
+    // Tiny hands with 3 fingers — swinging up and down
+    const handSwing = Math.sin(G.frameCount * 0.12) * e.size * 0.5;
+    const handDist = e.size * 1.3; // distance from center to hand
+    const fingerLen = e.size * 0.35;
+    const fingerW = e.size * 0.1;
+
+    ctx.fillStyle = e.color;
+
+    // Left hand
+    const lhx = -handDist;
+    const lhy = e.size * 0.1 + handSwing;
+    ctx.beginPath(); ctx.arc(lhx, lhy, fingerW, 0, Math.PI*2); ctx.fill();
+    for (let f = 0; f < 3; f++) {
+      const ang = (f - 1) * 0.5 - Math.PI / 2;
+      const fx = lhx + Math.cos(ang) * fingerLen;
+      const fy = lhy + Math.sin(ang) * fingerLen;
+      ctx.beginPath(); ctx.arc(fx, fy, fingerW*0.7, 0, Math.PI*2); ctx.fill();
+    }
+
+    // Right hand
+    const rhx = handDist;
+    const rhy = e.size * 0.1 + handSwing;
+    ctx.beginPath(); ctx.arc(rhx, rhy, fingerW, 0, Math.PI*2); ctx.fill();
+    for (let f = 0; f < 3; f++) {
+      const ang = Math.PI + (f - 1) * 0.5 - Math.PI / 2;
+      const fx = rhx + Math.cos(ang) * fingerLen;
+      const fy = rhy + Math.sin(ang) * fingerLen;
+      ctx.beginPath(); ctx.arc(fx, fy, fingerW*0.7, 0, Math.PI*2); ctx.fill();
     }
 
     // Boss label
@@ -2061,37 +2859,175 @@ function drawProjectiles() {
     ctx.save(); ctx.translate(proj.x, proj.y);
 
     switch(proj.type) {
-      case 'fireball': {
-        const g=ctx.createRadialGradient(0,0,0,0,0,proj.size*2.2);
-        g.addColorStop(0,'#fff'); g.addColorStop(0.3,'#f84'); g.addColorStop(1,'rgba(200,60,0,0)');
-        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,proj.size*2.2,0,Math.PI*2); ctx.fill();
+      case 'bow':
+      case 'crossbow': {
+        const angle = Math.atan2(proj.vy, proj.vx);
+        ctx.rotate(angle);
+        if (IMG.arrow?.complete && IMG.arrow.naturalWidth) {
+          ctx.drawImage(IMG.arrow, -13, -5, 26, 10);
+        } else {
+          const len = proj.type === 'crossbow' ? 14 : 11;
+          ctx.strokeStyle='#c8a060'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(-len,0); ctx.lineTo(len,0); ctx.stroke();
+          ctx.fillStyle=proj.type==='crossbow'?'#ccc':'#bbb';
+          ctx.beginPath(); ctx.moveTo(len,0); ctx.lineTo(len-5,-3); ctx.lineTo(len-5,3); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle=proj.type==='crossbow'?'#88f':'#e55'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(-len,0); ctx.lineTo(-len+5,-4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-len,0); ctx.lineTo(-len+5, 4); ctx.stroke();
+        }
         break; }
-      case 'icestaff':
-        ctx.fillStyle='#8cf'; ctx.strokeStyle='#cef'; ctx.lineWidth=1.5;
+      case 'fireball': {
+        // Glowing fire orb with trail
+        const g=ctx.createRadialGradient(0,0,0,0,0,proj.size*2.5);
+        g.addColorStop(0,'#fff'); g.addColorStop(0.2,'#ff8'); g.addColorStop(0.5,'#f84'); g.addColorStop(1,'rgba(200,60,0,0)');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,proj.size*2.5,0,Math.PI*2); ctx.fill();
+        ctx.shadowColor='#f84'; ctx.shadowBlur=14;
+        ctx.fillStyle='#f84'; ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill();
+        break; }
+      case 'molotov': {
+        // Tumbling bottle
+        ctx.rotate(G.frameCount * 0.2);
+        // Bottle body
+        ctx.fillStyle='#5a9a6a'; ctx.strokeStyle='#2a6a3a'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.ellipse(0,0,5,7,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        // Neck
+        ctx.fillStyle='#4a8a5a';
+        ctx.fillRect(-2,-9,4,4);
+        // Flame wick
+        ctx.strokeStyle='#f60'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(0,-9); ctx.quadraticCurveTo(3,-13,0,-15); ctx.stroke();
+        ctx.fillStyle='#ff8';
+        ctx.beginPath(); ctx.arc(0,-15,2.5,0,Math.PI*2); ctx.fill();
+        break; }
+      case 'icestaff': {
+        // Ice crystal shard
+        ctx.shadowColor='#8cf'; ctx.shadowBlur=10;
+        ctx.fillStyle='#cef'; ctx.strokeStyle='#8cf'; ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(0,-proj.size*1.6); ctx.lineTo(proj.size*0.6,0);
+        ctx.lineTo(0,proj.size*1.6);  ctx.lineTo(-proj.size*0.6,0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Inner shine
+        ctx.fillStyle='rgba(255,255,255,0.5)';
+        ctx.beginPath(); ctx.moveTo(0,-proj.size); ctx.lineTo(proj.size*0.3,0); ctx.lineTo(0,proj.size*0.4); ctx.closePath(); ctx.fill();
+        break; }
+      case 'lightning': {
+        // Zigzag bolt
+        ctx.shadowColor='#ff8'; ctx.shadowBlur=14;
+        ctx.strokeStyle='#fff'; ctx.lineWidth=2.5;
+        const angle2 = Math.atan2(proj.vy, proj.vx);
+        ctx.rotate(angle2);
+        ctx.beginPath();
+        ctx.moveTo(-8,-3); ctx.lineTo(-2,3); ctx.lineTo(2,-3); ctx.lineTo(8,3);
+        ctx.stroke();
+        ctx.strokeStyle='#ff8'; ctx.lineWidth=1.5;
+        ctx.beginPath();
+        ctx.moveTo(-8,-3); ctx.lineTo(-2,3); ctx.lineTo(2,-3); ctx.lineTo(8,3);
+        ctx.stroke();
+        break; }
+      case 'grenade': {
+        // Round grenade
+        ctx.fillStyle='#5a7a40'; ctx.strokeStyle='#3a5a20'; ctx.lineWidth=2;
         ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill(); ctx.stroke();
-        break;
-      case 'lightning':
-        ctx.shadowColor='#ff8'; ctx.shadowBlur=12;
-        ctx.fillStyle='#ff8'; ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill();
-        break;
-      case 'molotov':
-        ctx.fillStyle='#fa0'; ctx.strokeStyle='#f60'; ctx.lineWidth=1.5;
-        ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill(); ctx.stroke();
-        break;
-      case 'grenade':
-        ctx.fillStyle='#8b6'; ctx.strokeStyle='#5a4'; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle='#fff'; ctx.font='8px sans-serif'; ctx.textAlign='center';
-        ctx.fillText(Math.max(1,Math.ceil(proj.timer/30))+'', 0, 3);
-        break;
-      case 'chakram':
+        // Band
+        ctx.strokeStyle='#2a4a10'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(-proj.size,0); ctx.lineTo(proj.size,0); ctx.stroke();
+        // Pin/handle
+        ctx.strokeStyle='#aaa'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(0,-proj.size); ctx.lineTo(2,-proj.size-5); ctx.stroke();
+        ctx.strokeStyle='#888';
+        ctx.beginPath(); ctx.arc(3,-proj.size-5,2,0,Math.PI*2); ctx.stroke();
+        break; }
+      case 'chakram': {
         ctx.rotate(G.frameCount*0.35);
-        ctx.strokeStyle='#8df'; ctx.lineWidth=3;
-        ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.stroke();
-        ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=1;
-        ctx.beginPath(); ctx.moveTo(-proj.size,0); ctx.lineTo(proj.size,0);
-        ctx.moveTo(0,-proj.size); ctx.lineTo(0,proj.size); ctx.stroke();
-        break;
+        ctx.shadowColor='#8df'; ctx.shadowBlur=8;
+        if (IMG.disc?.complete && IMG.disc.naturalWidth) {
+          ctx.drawImage(IMG.disc, -proj.size, -proj.size, proj.size*2, proj.size*2);
+        } else {
+          ctx.strokeStyle='#8df'; ctx.lineWidth=3;
+          ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.stroke();
+          ctx.strokeStyle='#cef'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.arc(0,0,proj.size*0.5,0,Math.PI*2); ctx.stroke();
+          for(let i=0;i<4;i++){
+            const a=i*Math.PI/2;
+            ctx.strokeStyle='rgba(200,240,255,0.8)'; ctx.lineWidth=2;
+            ctx.beginPath(); ctx.moveTo(Math.cos(a)*proj.size*0.5,Math.sin(a)*proj.size*0.5);
+            ctx.lineTo(Math.cos(a)*proj.size,Math.sin(a)*proj.size); ctx.stroke();
+          }
+        }
+        ctx.shadowBlur=0;
+        break; }
+      // ── Crate weapon projectiles ──────────────────────
+      case 'sunlance': {
+        const angle = Math.atan2(proj.vy, proj.vx);
+        ctx.rotate(angle);
+        ctx.shadowColor='#ff8'; ctx.shadowBlur=12;
+        if (IMG.solar_bolt?.complete && IMG.solar_bolt.naturalWidth)
+          ctx.drawImage(IMG.solar_bolt, -14, -6, 28, 12);
+        else { ctx.fillStyle='#ff8'; ctx.fillRect(-14,-4,28,8); }
+        ctx.shadowBlur=0; break; }
+      case 'infernobow': {
+        const angle = Math.atan2(proj.vy, proj.vx);
+        ctx.rotate(angle);
+        ctx.shadowColor='#f50'; ctx.shadowBlur=10;
+        if (IMG.fire_arrow?.complete && IMG.fire_arrow.naturalWidth)
+          ctx.drawImage(IMG.fire_arrow, -12, -5, 24, 10);
+        else { ctx.fillStyle='#f50'; ctx.fillRect(-12,-3,24,6); }
+        ctx.shadowBlur=0; break; }
+      case 'stormstaff': case 'abyssalstorm': {
+        ctx.shadowColor='#8ff'; ctx.shadowBlur=14;
+        if (IMG.lightning_orb?.complete && IMG.lightning_orb.naturalWidth)
+          ctx.drawImage(IMG.lightning_orb, -proj.size, -proj.size, proj.size*2, proj.size*2);
+        else {
+          ctx.fillStyle='#8ff';
+          ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill();
+        }
+        ctx.shadowBlur=0; break; }
+      case 'doomcannon': {
+        ctx.shadowColor='#f84'; ctx.shadowBlur=14;
+        if (IMG.cannonball?.complete && IMG.cannonball.naturalWidth)
+          ctx.drawImage(IMG.cannonball, -proj.size, -proj.size, proj.size*2, proj.size*2);
+        else {
+          ctx.fillStyle='#888';
+          ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill();
+        }
+        ctx.shadowBlur=0; break; }
+      case 'soulreaper': {
+        ctx.rotate(G.frameCount*0.25);
+        ctx.shadowColor='#f00'; ctx.shadowBlur=12;
+        if (IMG.disc?.complete && IMG.disc.naturalWidth)
+          ctx.drawImage(IMG.disc, -proj.size, -proj.size, proj.size*2, proj.size*2);
+        else {
+          ctx.strokeStyle='#f00'; ctx.lineWidth=3;
+          ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.stroke();
+        }
+        ctx.shadowBlur=0; break; }
+      case 'godslancer': {
+        const angle = Math.atan2(proj.vy, proj.vx);
+        ctx.rotate(angle);
+        ctx.shadowColor='#fff'; ctx.shadowBlur=16;
+        if (IMG.solar_bolt?.complete && IMG.solar_bolt.naturalWidth)
+          ctx.drawImage(IMG.solar_bolt, -16, -5, 32, 10);
+        else { ctx.fillStyle='#fff'; ctx.fillRect(-16,-4,32,8); }
+        ctx.shadowBlur=0; break; }
+      case 'voidblade': case 'reaperblade': {
+        ctx.rotate(G.frameCount*0.2);
+        const cw2 = CRATE_WD[proj.type];
+        ctx.shadowColor=cw2?.color||'#c0f'; ctx.shadowBlur=12;
+        ctx.fillStyle=cw2?.color||'#c0f';
+        ctx.beginPath();
+        ctx.moveTo(0,-proj.size*1.4); ctx.lineTo(proj.size*0.5,proj.size*0.8);
+        ctx.lineTo(-proj.size*0.5,proj.size*0.8); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur=0; break; }
+      case 'shadowchain': {
+        const angle = Math.atan2(proj.vy, proj.vx);
+        ctx.rotate(angle);
+        ctx.shadowColor='#a0f'; ctx.shadowBlur=10;
+        ctx.strokeStyle='#a0f'; ctx.lineWidth=3;
+        for(let i=-2;i<=2;i++) {
+          ctx.beginPath(); ctx.arc(i*6,0,3,0,Math.PI*2); ctx.stroke();
+        }
+        ctx.shadowBlur=0; break; }
       default:
         ctx.fillStyle=proj.color||'#ff0';
         ctx.beginPath(); ctx.arc(0,0,proj.size,0,Math.PI*2); ctx.fill();
@@ -2325,6 +3261,18 @@ function drawHUD() {
   ctx.fillStyle='#99aaff';
   ctx.fillText(`◆ ${G.diamonds}`, W-m-6, m+42);
 
+  // ─── Speed button (top right, below coins)
+  const spd = G.gameSpeed;
+  const spdLabel = `⏩ ${spd}x`;
+  const spdX = W - 188, spdY = m + 58, spdW = 176, spdH = 26;
+  ctx.fillStyle = spd > 1 ? 'rgba(245,100,20,0.85)' : 'rgba(0,0,0,0.7)';
+  ctx.fillRect(spdX, spdY, spdW, spdH);
+  ctx.strokeStyle = spd > 1 ? '#f64' : '#444'; ctx.lineWidth = 1;
+  ctx.strokeRect(spdX, spdY, spdW, spdH);
+  ctx.fillStyle = spd > 1 ? '#fff' : '#888';
+  ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'center';
+  ctx.fillText(`${spdLabel}  [TAB to change]`, spdX + spdW/2, spdY + 17);
+
   // ─── Player HP bar (bottom left)
   const hr = p.hp / p.maxHp;
   const pbW=200, pbH=18, pbX=m, pbY=H-m-pbH;
@@ -2339,25 +3287,34 @@ function drawHUD() {
   ctx.fillStyle='#fff'; ctx.font='10px Courier New'; ctx.textAlign='center';
   ctx.fillText(`${Math.ceil(p.hp)} / ${p.maxHp}`, pbX+pbW/2, pbY+13);
 
-  // ─── Weapon slots (bottom center)
+  // ─── Weapon slots (bottom center) — all weapons, shrink to fit
   const weapons = p.weapons;
-  const slotW=72, slotH=56, gap=4;
-  const totalSlotW = Math.min(weapons.length,5)*(slotW+gap)-gap;
+  const maxSlotW = 72, slotH = 56, gap = 4;
+  const maxBarW = W - 200; // leave room for consumables
+  const slotW = Math.min(maxSlotW, Math.floor((maxBarW - gap*(weapons.length-1)) / weapons.length));
+  const totalSlotW = weapons.length*(slotW+gap)-gap;
   const slotStartX = (W-totalSlotW)/2;
   const slotY = H-m-slotH;
 
-  for (let i=0; i<Math.min(weapons.length,5); i++) {
-    const wKey=weapons[i], w=WD[wKey];
+  // Store hotbar geometry for drag detection (global so mouse handlers can read it)
+  G._hotbar = { slotW, slotH, gap, slotStartX, slotY, count: weapons.length };
+
+  for (let i=0; i<weapons.length; i++) {
+    if (i === _dragIdx) continue; // skip slot being dragged (draw ghost instead)
+    const wKey=weapons[i], w=WD[wKey]||CRATE_WD[wKey];
+    if (!w) continue;
     const sx=slotStartX+i*(slotW+gap);
     const sel=i===p.selWeapon;
-    ctx.fillStyle=sel?'rgba(245,197,24,0.22)':'rgba(0,0,0,0.75)';
-    ctx.strokeStyle=sel?'#f5c518':'#333';
-    ctx.lineWidth=sel?2:1;
+    const isDropTarget = _dragIdx !== null && i === _dragHoverIdx;
+    const isCrate = !!CRATE_WD[wKey];
+    ctx.fillStyle=isDropTarget?'rgba(100,200,100,0.3)':sel?'rgba(245,197,24,0.22)':isCrate?'rgba(0,10,30,0.85)':'rgba(0,0,0,0.75)';
+    ctx.strokeStyle=isDropTarget?'#8f8':sel?'#f5c518':isCrate?'#0af':'#333';
+    ctx.lineWidth=sel?2:isCrate?1.5:1;
     ctx.fillRect(sx,slotY,slotW,slotH);
     ctx.strokeRect(sx,slotY,slotW,slotH);
     ctx.font='24px sans-serif'; ctx.textAlign='center';
     ctx.fillText(w.icon, sx+slotW/2, slotY+28);
-    ctx.fillStyle=sel?'#f5c518':'#777';
+    ctx.fillStyle=sel?'#f5c518':isCrate?'#0af':'#777';
     ctx.font='9px Courier New';
     ctx.fillText(w.name, sx+slotW/2, slotY+40);
     const lv=p.upgrades[wKey]||0;
@@ -2369,18 +3326,32 @@ function drawHUD() {
     ctx.fillText(`${i+1}`, sx+4, slotY+12);
     // Cooldown overlay
     if (sel && p.atkCd > 0) {
-      const maxCd = WD[wKey].cd;
+      const maxCd = (WD[wKey]||CRATE_WD[wKey]).cd;
       ctx.fillStyle='rgba(0,0,0,0.52)';
       const cdH = slotH*(p.atkCd/maxCd);
       ctx.fillRect(sx, slotY+slotH-cdH, slotW, cdH);
     }
   }
 
-  // ─── Consumables (right side of weapon bar)
+  // Drag ghost
+  if (_dragIdx !== null && (WD[weapons[_dragIdx]]||CRATE_WD[weapons[_dragIdx]])) {
+    const w = WD[weapons[_dragIdx]]||CRATE_WD[weapons[_dragIdx]];
+    const gx = mouse.x - slotW/2, gy = mouse.y - slotH/2;
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle='rgba(245,197,24,0.3)'; ctx.strokeStyle='#f5c518'; ctx.lineWidth=2;
+    ctx.fillRect(gx,gy,slotW,slotH); ctx.strokeRect(gx,gy,slotW,slotH);
+    ctx.font='24px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(w.icon, gx+slotW/2, gy+28);
+    ctx.fillStyle='#f5c518'; ctx.font='9px Courier New';
+    ctx.fillText(w.name, gx+slotW/2, gy+40);
+    ctx.globalAlpha=1;
+  }
+
+  // ─── Consumables (right of weapon bar)
   const conKeys = CONSUMABLE_ORDER.filter(k=>(p.consumables[k]||0)>0);
   if (conKeys.length) {
     const cW=46, cH=46;
-    const cStartX=slotStartX+Math.min(weapons.length,5)*(slotW+gap)+8;
+    const cStartX=slotStartX+weapons.length*(slotW+gap)+8;
     conKeys.forEach((k,i) => {
       const c=CD[k];
       const cx=cStartX+i*(cW+3);
@@ -2422,7 +3393,7 @@ function drawHUD() {
 
   // ─── Bottom hint bar
   ctx.fillStyle='#556'; ctx.font='11px Courier New'; ctx.textAlign='center';
-  ctx.fillText('[F] near statue = Shop  [Space] Use Item  [1-5] Weapons  [ESC] Pause', W/2, H-4);
+  ctx.fillText('[F] Shop  [Space] Item  [1-5] Weapons  [ESC] Soft Pause  [TAB] Speed', W/2, H-4);
 
   // ─── "Press F" prompt near statue when close
   const pdist = Math.hypot(p.x - CX, p.y - CY);
@@ -2471,12 +3442,22 @@ function triggerGameOver() {
 }
 
 function showEndScreen(won) {
+  grantRunRewards(won, G.level);
+  const v = loadVault();
+  const rewardText = won
+    ? `<p style="color:#f5c518;font-size:15px;margin-bottom:6px;">🏆 +500 Tokens earned!</p>`
+    : G.level >= 5
+      ? `<p style="color:#f5c518;font-size:15px;margin-bottom:6px;">🏆 +${G.level} Tokens earned!</p>`
+      : `<p style="color:#555;font-size:13px;margin-bottom:6px;">Reach wave 5 to earn Tokens.</p>`;
   const menu = document.getElementById('menu');
   menu.innerHTML = `
     <h1 style="color:${won?'#f5c518':'#e44'}">${won?'VICTORY!':'GAME OVER'}</h1>
     <p class="subtitle">${won ? 'You protected the statue through all 100 waves!' : `Statue destroyed on Wave ${G.level}`}</p>
-    <p style="color:#aaa; margin-bottom:20px;">Score: ${G.score} | Coins: ${G.coins} | Diamonds: ${G.diamonds}</p>
+    <p style="color:#aaa; margin-bottom:10px;">Score: ${G.score} | Coins: ${G.coins} | Diamonds: ${G.diamonds}</p>
+    ${rewardText}
+    <p style="color:#888;font-size:12px;margin-bottom:22px;">Vault: 💎 ${v.emeralds} Emeralds &nbsp;|&nbsp; 🏆 ${v.tokens} Tokens</p>
     <button class="menu-btn green" onclick="startGame()">▶ PLAY AGAIN</button>
+    <button class="menu-btn blue" onclick="openMetaShop()">◈ VAULT SHOP</button>
     <button class="menu-btn red" onclick="location.reload()">MAIN MENU</button>
   `;
   menu.style.display = 'flex';
@@ -2518,20 +3499,29 @@ function loop(ts) {
   G.frameCount++;
 
   if (!G.paused) {
-    updatePlayer();
-    updateParticles();
-    updateFarms();
-    if (G.phase === 'wave') {
-      updateSpawning();
-      updateEnemies();
-      resolveWallCollisions();
-      updateTurrets();
-      updateProjectiles();
-      updateAreaEffects();
-    } else if (G.phase === 'between') {
-      G.betweenTimer--;
-      if (G.betweenTimer <= 0) advanceLevel();
+    // Accumulate fractional ticks for speeds like 1.5x
+    G._speedAcc = (G._speedAcc || 0) + G.gameSpeed;
+    const ticks = Math.floor(G._speedAcc);
+    G._speedAcc -= ticks;
+    for (let _t = 0; _t < ticks; _t++) {
+      updatePlayer();
+      updateParticles();
+      updateFarms();
+      if (G.phase === 'wave') {
+        updateSpawning();
+        updateEnemies();
+        resolveWallCollisions();
+        updateTurrets();
+        updateProjectiles();
+        updateAreaEffects();
+      } else if (G.phase === 'between') {
+        G.betweenTimer--;
+        if (G.betweenTimer <= 0) { advanceLevel(); break; }
+      }
     }
+  } else {
+    // Soft pause: player can still move and open shop, but game sim is frozen
+    updatePlayer();
   }
 
   // Always draw
@@ -2568,14 +3558,514 @@ function loop(ts) {
 
   // Pause overlay (when paused but shop is not open)
   if (G.paused && !G.shopOpen) {
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#f5c518';
     ctx.font = 'bold 52px Courier New'; ctx.textAlign = 'center';
-    ctx.fillText('PAUSED', W/2, H/2 - 16);
-    ctx.fillStyle = '#888'; ctx.font = '18px Courier New';
-    ctx.fillText('Press ESC to resume', W/2, H/2 + 24);
+    ctx.shadowColor = '#f5c518'; ctx.shadowBlur = 18;
+    ctx.fillText('PAUSED', W/2, H/2 - 24);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#aaa'; ctx.font = '16px Courier New';
+    ctx.fillText('ESC — resume  |  WASD — move  |  F near statue — shop', W/2, H/2 + 18);
+    ctx.fillStyle = '#666'; ctx.font = '13px Courier New';
+    ctx.fillText('Enemies are frozen. You cannot attack while paused.', W/2, H/2 + 46);
   }
+}
+
+// ============================================================
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+const ADMIN_PIN = '6767';
+let _adminUnlocked = false;
+let _adminAttempts = 0;
+let _adminLockUntil = 0;
+
+function openAdmin() {
+  document.getElementById('admin-overlay').style.display = 'flex';
+  document.getElementById('admin-pin-screen').style.display = _adminUnlocked ? 'none' : 'block';
+  document.getElementById('admin-panel-content').style.display = _adminUnlocked ? 'block' : 'none';
+  if (!_adminUnlocked) {
+    const inp = document.getElementById('admin-pin-input');
+    inp.value = '';
+    document.getElementById('admin-pin-error').textContent = '';
+    _updateAdminLockMsg();
+    setTimeout(() => inp.focus(), 50);
+  } else {
+    adminSyncFields();
+  }
+  if (G) G.paused = true;
+}
+
+function closeAdmin() {
+  document.getElementById('admin-overlay').style.display = 'none';
+  if (G) G.paused = false;
+}
+
+function _updateAdminLockMsg() {
+  const remaining = Math.ceil((_adminLockUntil - Date.now()) / 1000);
+  const inp = document.getElementById('admin-pin-input');
+  const err = document.getElementById('admin-pin-error');
+  if (remaining > 0) {
+    err.textContent = `⏳ Too many attempts. Wait ${remaining}s`;
+    inp.disabled = true;
+    setTimeout(_updateAdminLockMsg, 500);
+  } else {
+    inp.disabled = false;
+    if (err.textContent.startsWith('⏳')) err.textContent = '';
+  }
+}
+
+function adminCheckPin() {
+  const inp = document.getElementById('admin-pin-input');
+  const err = document.getElementById('admin-pin-error');
+  // Lockout check
+  if (Date.now() < _adminLockUntil) { _updateAdminLockMsg(); return; }
+  const val = inp.value;
+  err.textContent = '';
+  if (val.length < 4) return;
+  if (val === ADMIN_PIN) {
+    _adminUnlocked = true;
+    _adminAttempts = 0;
+    document.getElementById('admin-pin-screen').style.display = 'none';
+    document.getElementById('admin-panel-content').style.display = 'block';
+    adminSyncFields();
+  } else {
+    _adminAttempts++;
+    inp.value = '';
+    if (_adminAttempts >= 5) {
+      _adminLockUntil = Date.now() + 30000;
+      _adminAttempts = 0;
+      inp.disabled = true;
+      _updateAdminLockMsg();
+    } else {
+      err.textContent = `✕ Incorrect PIN (${5 - _adminAttempts} attempt${5 - _adminAttempts !== 1 ? 's' : ''} left)`;
+    }
+  }
+}
+
+function adminSyncFields() {
+  if (!G) { document.getElementById('admin-panel-content').innerHTML = '<p style="color:#f55;text-align:center;padding:20px;">Start a game first to use admin controls.</p>'; return; }
+  document.getElementById('adm-wave').value     = G.level;
+  document.getElementById('adm-coins').value    = G.coins;
+  document.getElementById('adm-addcoins').value = 1000;
+  document.getElementById('adm-diamonds').value = G.diamonds;
+  document.getElementById('adm-hp').value       = G.player.hp;
+  document.getElementById('adm-maxhp').value    = G.player.maxHp;
+  document.getElementById('adm-revives').value  = G.revives;
+  document.getElementById('adm-invincible').value = 10;
+  document.getElementById('adm-statuehp').value = G.statue.hp;
+}
+
+function adminSetWave() {
+  const v = Math.max(1, Math.min(100, parseInt(document.getElementById('adm-wave').value)||1));
+  G.level = v;
+  closeAdmin();
+  startWave();
+}
+function adminSkipWave() {
+  closeAdmin();
+  G.enemies = []; G.spawnQueue = []; G.enemiesLeft = 0;
+  waveComplete();
+}
+function adminSetCoins() {
+  G.coins = Math.max(0, parseInt(document.getElementById('adm-coins').value)||0);
+  adminSyncFields();
+}
+function adminAddCoins() {
+  G.coins += Math.max(0, parseInt(document.getElementById('adm-addcoins').value)||0);
+  adminSyncFields();
+}
+function adminSetDiamonds() {
+  G.diamonds = Math.max(0, parseInt(document.getElementById('adm-diamonds').value)||0);
+  adminSyncFields();
+}
+function adminSetHp() {
+  const v = Math.max(1, parseInt(document.getElementById('adm-hp').value)||1);
+  G.player.hp = Math.min(v, G.player.maxHp);
+  adminSyncFields();
+}
+function adminSetMaxHp() {
+  const v = Math.max(1, parseInt(document.getElementById('adm-maxhp').value)||1);
+  G.player.maxHp = v;
+  G.player.hp = Math.min(G.player.hp, v);
+  adminSyncFields();
+}
+function adminFullHeal() {
+  G.player.hp = G.player.maxHp;
+  adminSyncFields();
+}
+function adminSetRevives() {
+  G.revives = Math.max(0, parseInt(document.getElementById('adm-revives').value)||0);
+  adminSyncFields();
+}
+function adminInvincible() {
+  const secs = Math.max(0, parseInt(document.getElementById('adm-invincible').value)||0);
+  G.player.invincible = secs * 60;
+}
+function adminSetStatueHp() {
+  const v = Math.max(0, parseInt(document.getElementById('adm-statuehp').value)||0);
+  G.statue.hp = Math.min(v, G.statue.maxHp);
+  adminSyncFields();
+}
+function adminRepairStatue() {
+  G.statue.hp = G.statue.maxHp;
+  adminSyncFields();
+}
+function adminUnlockWeapons() {
+  for (const key of Object.keys(WD)) {
+    if (!G.player.weapons.includes(key)) G.player.weapons.push(key);
+  }
+}
+function adminMaxWeapons() {
+  for (const key of Object.keys(WD)) G.player.upgrades[key] = 5;
+}
+function adminBestArmor() {
+  G.player.armor = 'diamond';
+}
+function adminFillPotions() {
+  for (const key of CONSUMABLE_ORDER) G.player.consumables[key] = 10;
+}
+function adminAddEmeralds() {
+  const n = parseInt(document.getElementById('adm-emeralds').value)||0;
+  vaultAddEmeralds(n);
+  showBanner(`+${n} Emeralds added to vault!`);
+}
+function adminAddTokens() {
+  const n = parseInt(document.getElementById('adm-tokens').value)||0;
+  vaultAddTokens(n);
+  showBanner(`+${n} Tokens added to vault!`);
+}
+function adminUnlockCrateWeapons() {
+  for (const key of Object.keys(CRATE_WD)) vaultAddWeapon(key);
+  showBanner('All crate weapons added to vault!');
+}
+function adminKillAll() {
+  for (const e of G.enemies) e.hp = 0;
+}
+function adminClearQueue() {
+  G.spawnQueue = [];
+  G.enemiesLeft = G.enemies.length;
+}
+function adminDestroyStatue() {
+  G.statue.hp = 0;
+  closeAdmin();
+  triggerGameOver();
+}
+function adminReset() {
+  closeAdmin();
+  _adminUnlocked = false;
+  startGame();
+}
+
+function adminDeleteProgress() {
+  let confirmCount = 0;
+  const confirmSequence = () => {
+    confirmCount++;
+    if (confirmCount < 5) {
+      if (confirm(`⚠️ Are you sure? This will DELETE all your progress.\n\nConfirmation ${confirmCount}/5`)) {
+        confirmSequence();
+      }
+    } else {
+      if (confirm('⚠️⚠️⚠️ FINAL CONFIRMATION - This action CANNOT be undone. Delete everything?')) {
+        localStorage.removeItem(VAULT_KEY);
+        closeAdmin();
+        _adminUnlocked = false;
+        location.reload();
+      }
+    }
+  };
+  confirmSequence();
+}
+
+// ============================================================
+// VAULT — persistent meta-progression (localStorage)
+// ============================================================
+const VAULT_KEY = 'statueDefenseVault';
+const _XK = [0x5A,0x3F,0x91,0xC7,0x2B,0x84,0x16,0xE3,0x47,0xA0,0x6D,0xF2,0x39,0xBC,0x05,0x78];
+
+function _xor(str) {
+  let out = '';
+  for (let i = 0; i < str.length; i++)
+    out += String.fromCharCode(str.charCodeAt(i) ^ _XK[i % _XK.length]);
+  return out;
+}
+
+function _b64e(str) { return btoa(unescape(encodeURIComponent(str))); }
+function _b64d(str) { return decodeURIComponent(escape(atob(str))); }
+
+function _checksum(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = (h * 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
+
+function saveVault(v) {
+  try {
+    const json = JSON.stringify(v);
+    const cs = _checksum(json);
+    const payload = JSON.stringify({ d: json, c: cs });
+    const obfuscated = _b64e(_xor(payload));
+    localStorage.setItem(VAULT_KEY, obfuscated);
+  } catch(e) {}
+}
+
+function loadVault() {
+  try {
+    const raw = localStorage.getItem(VAULT_KEY);
+    if (raw) {
+      // Try new obfuscated format
+      try {
+        const payload = JSON.parse(_xor(_b64d(raw)));
+        if (_checksum(payload.d) !== payload.c) {
+          // Tampered — wipe and return empty
+          localStorage.removeItem(VAULT_KEY);
+          return { emeralds:0, tokens:0, weapons:{} };
+        }
+        return JSON.parse(payload.d);
+      } catch(e) {
+        // Might be old plaintext save — migrate it once
+        try {
+          const old = JSON.parse(raw);
+          if (old && typeof old === 'object') { saveVault(old); return old; }
+        } catch(e2) {}
+        localStorage.removeItem(VAULT_KEY);
+      }
+    }
+  } catch(e) {}
+  return { emeralds:0, tokens:0, weapons:{} };
+}
+
+function vaultAddEmeralds(n) {
+  const v = loadVault(); v.emeralds = (v.emeralds||0) + n; saveVault(v);
+}
+function vaultAddTokens(n) {
+  const v = loadVault(); v.tokens = (v.tokens||0) + n; saveVault(v);
+}
+function vaultAddWeapon(key) {
+  const v = loadVault();
+  v.weapons = v.weapons || {};
+  v.weapons[key] = (v.weapons[key]||0) + 1;
+  saveVault(v);
+}
+
+// ── Permanent perks (bought with tokens, applied each run) ─
+const PERK_DEFS = [
+  { id:'startCoins',   icon:'🪙', name:'Head Start',        desc:'Start each run with +200 coins.',         costPerLv:50,  maxLv:10, apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'startHp',      icon:'❤',  name:'Vitality',          desc:'+25 max HP per level.',                   costPerLv:60,  maxLv:10, apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'startRevives', icon:'✚',  name:'Extra Life',        desc:'+1 revive per level (max 5 bonus).',      costPerLv:80,  maxLv:5,  apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'dmgBonus',     icon:'⚔',  name:'Warrior\'s Edge',   desc:'+5% damage multiplier per level.',        costPerLv:70,  maxLv:10, apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'cdBonus',      icon:'⚡',  name:'Quick Hands',       desc:'-5% attack cooldown per level.',          costPerLv:70,  maxLv:10, apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'startDiamonds',icon:'◆',  name:'Diamond Hoard',     desc:'Start each run with +5 diamonds.',        costPerLv:100, maxLv:5,  apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'statueHp',     icon:'🗿', name:'Reinforced Statue', desc:'+200 statue max HP per level.',           costPerLv:90,  maxLv:5,  apply:(p,lv)=>{ /* applied in startGame */ } },
+  { id:'farmBonus',    icon:'🌾', name:'Fertile Land',      desc:'+10% farm income per level.',             costPerLv:80,  maxLv:5,  apply:(p,lv)=>{ /* applied in startGame */ } },
+];
+
+function getPerkLevel(id) {
+  const v = loadVault();
+  return (v.perks && v.perks[id]) || 0;
+}
+
+function applyPerksToRun() {
+  const v = loadVault();
+  const perks = v.perks || {};
+  const p = G.player;
+  if (perks.startCoins)    G.coins += perks.startCoins * 200;
+  if (perks.startHp)       { p.maxHp += perks.startHp * 25; p.hp = p.maxHp; }
+  if (perks.startRevives)  G.revives += perks.startRevives;
+  if (perks.dmgBonus)      G.enchants.damageMult = (G.enchants.damageMult||1) * (1 + perks.dmgBonus * 0.05);
+  if (perks.cdBonus)       G.enchants.atkSpeed   = (G.enchants.atkSpeed||1)   * (1 + perks.cdBonus  * 0.05);
+  if (perks.startDiamonds) G.diamonds += perks.startDiamonds * 5;
+  if (perks.statueHp)      { G.statue.maxHp += perks.statueHp * 200; G.statue.hp = G.statue.maxHp; }
+  G._farmBonusMult = 1 + ((perks.farmBonus||0) * 0.10);
+}
+
+// ── Meta-shop UI ──────────────────────────────────────────
+let _msTab = 'crates';
+let _lastCrateResult = null;
+
+function openMetaShop() {
+  _msTab = 'crates';
+  _lastCrateResult = null;
+  document.getElementById('meta-shop-overlay').style.display = 'flex';
+  renderMetaShop();
+}
+function closeMetaShop() {
+  document.getElementById('meta-shop-overlay').style.display = 'none';
+}
+function msTab(tab, btn) {
+  _msTab = tab;
+  _lastCrateResult = null;
+  document.querySelectorAll('.ms-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMetaShop();
+}
+function renderMetaShop() {
+  const v = loadVault();
+  document.getElementById('ms-em-display').textContent = v.emeralds || 0;
+  document.getElementById('ms-tk-display').textContent = v.tokens || 0;
+  const content = document.getElementById('meta-shop-content');
+
+  if (_msTab === 'crates') {
+    let html = '';
+    if (_lastCrateResult) {
+      const wd = CRATE_WD[_lastCrateResult];
+      const isMythicResult = wd.rarity === 'Mythic';
+      html += `<div class="crate-open-result" style="border-color:${wd.rarityColor};animation:${isMythicResult?'mythicGlow':'crateGlow'} 0.6s ease;">
+        <div class="cor-icon">${wd.icon}</div>
+        <div style="color:${wd.rarityColor};font-size:11px;letter-spacing:2px;margin-bottom:4px;">${wd.rarity.toUpperCase()}</div>
+        <div class="cor-name" style="color:${wd.rarityColor}">${wd.name}</div>
+        <div class="cor-desc">${wd.desc}</div>
+        <div style="color:#aaa;font-size:11px;margin-top:6px;">Added to your vault!</div>
+      </div>`;
+    }
+    html += `<div class="ms-section-title">AVAILABLE CRATES</div>`;
+    for (const c of CRATE_DEFS) {
+      const isMythic = c.id === 'mythic';
+      const poolEntries = Object.entries(CRATE_WD).filter(([,w]) => (isMythic ? w.mythicWeight : w.weight) > 0);
+      const total = poolEntries.reduce((s,[,w]) => s + (isMythic ? w.mythicWeight : w.weight), 0);
+      const canAfford = (v.emeralds||0) >= c.cost;
+      const border = isMythic ? '#f0a' : '#1e3a5f';
+      const glow   = isMythic ? 'box-shadow:0 0 18px #f0a44;' : '';
+      html += `<div class="crate-card" style="border-color:${border};${glow}">
+        <div class="crate-icon">${c.icon}</div>
+        <div class="crate-info">
+          <div class="crate-name" style="color:${isMythic?'#f0a':'#0af'}">${c.name}</div>
+          <div class="crate-desc">${c.desc}</div>
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
+            ${poolEntries.map(([,w])=>`<span style="font-size:10px;color:${w.rarityColor};background:rgba(0,0,0,0.4);padding:2px 7px;border-radius:3px;border:1px solid ${w.rarityColor}44;">${w.icon} ${w.name} <span style="color:#555">${((isMythic?w.mythicWeight:w.weight)/total*100).toFixed(1)}%</span></span>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:80px">
+          <span class="crate-cost" style="color:${isMythic?'#f0a':'#50fa7b'}">💎 ${c.cost}</span>
+          <button class="crate-btn" style="border-color:${isMythic?'#f0a':'#0af'};color:${isMythic?'#f0a':'#0af'}" ${canAfford?'':'disabled'} onclick="buyCrate('${c.id}')">OPEN</button>
+        </div>
+      </div>`;
+    }
+    content.innerHTML = html;
+
+  } else if (_msTab === 'perks') {
+    const tokens = v.tokens || 0;
+    let html = `<div class="convert-box">
+      <h4>🔄 CONVERT TOKENS → EMERALDS</h4>
+      <p style="color:#666;font-size:11px;margin-bottom:10px;">2 tokens = 1 emerald. You have 🏆 ${tokens} tokens.</p>
+      <div class="convert-row">
+        <input type="number" id="cv-amount" min="2" step="2" value="2" placeholder="tokens">
+        <span style="color:#888;font-size:13px;">🏆 tokens →</span>
+        <span id="cv-result" style="color:#50fa7b;font-size:13px;">💎 1 emerald</span>
+        <button class="cv-btn" onclick="convertTokens()">CONVERT</button>
+      </div>
+    </div>`;
+    html += `<div class="ms-section-title">PERMANENT UPGRADES</div>`;
+    for (const perk of PERK_DEFS) {
+      const lv = (v.perks && v.perks[perk.id]) || 0;
+      const maxed = lv >= perk.maxLv;
+      const cost = perk.costPerLv * (lv + 1);
+      const canAfford = !maxed && tokens >= cost;
+      html += `<div class="perk-card">
+        <div class="pk-icon">${perk.icon}</div>
+        <div class="pk-info">
+          <div class="pk-name">${perk.name}</div>
+          <div class="pk-desc">${perk.desc}</div>
+          <div class="pk-level">${maxed ? '★ MAX LEVEL' : `Level ${lv} / ${perk.maxLv}`}</div>
+        </div>
+        ${maxed ? '' : `<span class="pk-cost">🏆 ${cost}</span>`}
+        <button class="pk-btn${maxed?' maxed':''}" ${!canAfford?'disabled':''} onclick="buyPerk('${perk.id}')">
+          ${maxed ? 'MAXED' : 'UPGRADE'}
+        </button>
+      </div>`;
+    }
+    content.innerHTML = html;
+    // Live update convert preview
+    const inp = document.getElementById('cv-amount');
+    if (inp) inp.addEventListener('input', () => {
+      const t = Math.max(0, parseInt(inp.value)||0);
+      document.getElementById('cv-result').textContent = `💎 ${Math.floor(t/2)} emerald${Math.floor(t/2)!==1?'s':''}`;
+    });
+
+  } else {
+    // Vault tab
+    let html = `<div class="ms-section-title">YOUR VAULT WEAPONS</div>`;
+    const keys = Object.keys(v.weapons||{}).filter(k=>v.weapons[k]>0);
+    if (keys.length === 0) {
+      html += `<div style="color:#555;text-align:center;padding:30px 0;">No weapons yet. Open crates to get some!</div>`;
+    } else {
+      html += `<div class="vault-grid">`;
+      for (const key of keys) {
+        const wd = CRATE_WD[key];
+        if (!wd) continue;
+        html += `<div class="vault-item" style="border-color:${wd.rarityColor}44">
+          <div class="vi-icon">${wd.icon}</div>
+          <div class="vi-name">${wd.name}</div>
+          <div style="font-size:10px;color:${wd.rarityColor};margin:2px 0;">${wd.rarity}</div>
+          <div class="vi-qty">x${v.weapons[key]}</div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    html += `<div style="color:#555;font-size:11px;text-align:center;margin-top:18px;">Vault weapons are automatically available in your next run via the in-game shop.</div>`;
+    content.innerHTML = html;
+  }
+}
+
+function buyCrate(crateId) {
+  const c = CRATE_DEFS.find(x => x.id === crateId);
+  if (!c) return;
+  const v = loadVault();
+  if ((v.emeralds||0) < c.cost) return;
+  v.emeralds -= c.cost;
+  const won = rollCrateWeapon(crateId);
+  v.weapons = v.weapons || {};
+  v.weapons[won] = (v.weapons[won]||0) + 1;
+  saveVault(v);
+  _lastCrateResult = won;
+  renderMetaShop();
+}
+
+function buyPerk(id) {
+  const perk = PERK_DEFS.find(p => p.id === id);
+  if (!perk) return;
+  const v = loadVault();
+  const lv = (v.perks && v.perks[id]) || 0;
+  if (lv >= perk.maxLv) return;
+  const cost = perk.costPerLv * (lv + 1);
+  if ((v.tokens||0) < cost) return;
+  v.tokens -= cost;
+  v.perks = v.perks || {};
+  v.perks[id] = lv + 1;
+  saveVault(v);
+  renderMetaShop();
+}
+
+function convertTokens() {
+  const inp = document.getElementById('cv-amount');
+  const amount = Math.max(0, parseInt(inp?.value)||0);
+  const emeralds = Math.floor(amount / 2);
+  if (emeralds <= 0) return;
+  const v = loadVault();
+  if ((v.tokens||0) < amount) return;
+  v.tokens -= amount;
+  v.emeralds = (v.emeralds||0) + emeralds;
+  saveVault(v);
+  renderMetaShop();
+}
+
+// ── End-screen rewards ────────────────────────────────────
+function grantRunRewards(won, wave) {
+  if (won) {
+    vaultAddTokens(500);
+  } else if (wave >= 5) {
+    vaultAddTokens(wave);
+  }
+}
+
+// ── Vault weapons available in the in-game shop ───────────
+function getVaultWeaponsForRun() {
+  const v = loadVault();
+  return Object.keys(v.weapons||{}).filter(k => (v.weapons[k]||0) > 0);
 }
 
 // ============================================================
@@ -2583,13 +4073,20 @@ function loop(ts) {
 // ============================================================
 function startGame() {
   G = createGame();
+  applyPerksToRun();
   document.getElementById('menu').style.display = 'none';
   document.getElementById('shop-panel').style.display = 'none';
   _shopTab = 'weapons';
-  // Auto-start wave 1 immediately
   G.level = 1;
   startWave();
   if (!_raf) loop(0);
+}
+
+const _SPEED_STEPS = [1, 1.5, 2, 3, 5, 8, 10, 12, 15, 20, 25, 30];
+function cycleGameSpeed() {
+  const idx = _SPEED_STEPS.indexOf(G.gameSpeed);
+  G.gameSpeed = _SPEED_STEPS[(idx + 1) % _SPEED_STEPS.length];
+  G._speedAcc = 0;
 }
 
 function toggleControls() {

@@ -1,0 +1,421 @@
+# Styles.css Documentation
+
+**Note:** The game is currently a single-file application (`index.html`). This file describes the CSS architecture if refactored into separate stylesheets.
+
+## Color Palette
+
+### Primary Colors
+- **Gold/Yellow** — `#f5c518` — Main UI highlights, titles, accents
+- **Dark Background** — `#1a1c24` — Main canvas background
+- **Panel Background** — `rgba(28,30,45,0.99)` — Semi-transparent overlays
+
+### Status Colors
+- **Health/Good** — `#5d5` (green) — Active, healing, full HP
+- **Warning** — `#fa0` (orange) — Medium threat, 25–50% HP
+- **Critical** — `#f33` (red) — Low HP, danger, game over
+- **Crit Damage** — `#ff8` (yellow-orange) — Critical hit flash
+
+### Enemy Colors
+- **Goblin** — `#5a5` (green)
+- **Skeleton** — `#999` (gray)
+- **Orc** — `#c77` (brown-red)
+- **Troll** — `#77d` (blue)
+- **Demon** — `#d44` (red)
+- **Wraith** — `#8df` (cyan)
+
+### UI Colors
+- **Button Hover** — `#555`–`#222` (gradients)
+- **Text Primary** — `#fff` (white)
+- **Text Secondary** — `#aaa`–`#aab` (gray)
+- **Border** — `#555`–`#f5c518` (varies by context)
+
+## Layout Structure
+
+### Canvas Centering
+```css
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  cursor: crosshair;
+}
+```
+
+**Canvas dimensions:** 1280×960 (32×24 tiles @ 40px each)
+
+### Overlay System
+```
+body
+├─ canvas#gameCanvas
+└─ #ui-overlay (position: absolute, pointer-events: none)
+    ├─ #menu (fullscreen, centered, z-index: 100)
+    ├─ #shop-panel (modal, centered, z-index: 200)
+    ├─ #meta-shop-overlay (modal, centered, z-index: 300)
+    ├─ #admin-overlay (modal, centered, z-index: 400)
+    └─ (HUD elements drawn to canvas, not DOM)
+```
+
+## Component Styles
+
+### Menu (`#menu`)
+```css
+#menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+```
+
+- Full-screen overlay
+- Darkened background (92% opacity)
+- Centered flex container
+
+#### Title
+```css
+#menu h1 {
+  font-size: 52px;
+  color: #f5c518;
+  text-shadow: 0 0 20px #f5c518;
+  margin-bottom: 8px;
+  letter-spacing: 4px;
+}
+```
+
+- Large, glowing gold text
+- Monospace font (Courier New)
+- 4px letter spacing for impact
+
+#### Buttons
+```css
+.menu-btn {
+  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+  border: 2px solid #f5c518;
+  color: #f5c518;
+  padding: 14px 40px;
+  font-size: 18px;
+  cursor: pointer;
+  margin: 6px;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+  transition: all 0.2s;
+  min-width: 200px;
+}
+
+.menu-btn:hover {
+  background: #f5c518;
+  color: #000;
+}
+```
+
+**Button Variants:**
+- `.menu-btn.red` — Red border/text, red hover background
+- `.menu-btn.green` — Green border/text, green hover background
+- `.menu-btn.blue` — Blue border/text, blue hover background
+
+### Shop Panel (`#shop-panel`)
+```css
+#shop-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(28, 30, 45, 0.99);
+  border: 2px solid #555;
+  border-radius: 8px;
+  padding: 24px 20px 16px;
+  width: 860px;
+  max-height: 88vh;
+  overflow-y: auto;
+  z-index: 200;
+}
+```
+
+- Centered modal
+- Dark semi-transparent background
+- Scrollable content
+- 860px width for responsive layout
+
+#### Shop Tabs
+```css
+.shop-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.shop-tab {
+  padding: 7px 18px;
+  background: #2a2c3e;
+  border: 1px solid #556;
+  color: #aab;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+
+.shop-tab.active {
+  background: #3a4556;
+  border-color: #f5c518;
+  color: #f5c518;
+}
+
+.shop-tab:hover {
+  background: #3a4556;
+  border-color: #999;
+}
+```
+
+- 6px gap between tabs
+- Tab indicators (weapon, upgrades, consumables, potions, armor, defenses, farms, enchants)
+- Active tab highlighted in gold
+
+#### Shop Grid
+```css
+#shop-content.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+```
+
+- 4-column layout
+- Item cards with descriptions and prices
+
+### Vault Shop (`#meta-shop-overlay`)
+```css
+#meta-shop-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 300;
+}
+
+#meta-shop-box {
+  background: rgba(20, 30, 50, 0.98);
+  border: 3px solid #f5c518;
+  border-radius: 12px;
+  padding: 32px;
+  width: 80%;
+  max-width: 900px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+```
+
+- Darkened fullscreen overlay
+- Gold-bordered content box
+- Tabs for Crates / Token Shop / My Vault
+
+#### Currency Bar
+```css
+.ms-currency-bar {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 18px;
+  color: #f5c518;
+}
+
+.ms-currency-bar .em {
+  color: #8df;  /* Emerald blue */
+}
+
+.ms-currency-bar .tk {
+  color: #fa0;  /* Token orange */
+}
+```
+
+### Admin Panel (`#admin-overlay`)
+```css
+#admin-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 400;
+}
+
+#admin-box {
+  background: rgba(30, 35, 60, 0.99);
+  border: 3px solid #ff4444;
+  border-radius: 12px;
+  padding: 28px;
+  width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+}
+```
+
+- Red border (danger indication)
+- PIN input with password masking
+- 5-attempt lockout message
+- Scrollable admin panel
+
+#### Admin Controls
+```css
+.admin-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.admin-row label {
+  flex: 1;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.admin-row input {
+  flex: 0.4;
+  padding: 6px 8px;
+  background: #1a2240;
+  border: 1px solid #445;
+  color: #f5c518;
+  border-radius: 3px;
+}
+
+.admin-btn {
+  padding: 8px 16px;
+  background: #3a4556;
+  border: 1px solid #556;
+  color: #aab;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+
+.admin-btn:hover {
+  background: #4a5566;
+  border-color: #f5c518;
+  color: #f5c518;
+}
+
+.admin-btn.yellow {
+  border-color: #f5c518;
+  color: #f5c518;
+}
+
+.admin-btn.green {
+  border-color: #5d5;
+  color: #5d5;
+}
+```
+
+## Responsive Design
+
+### Canvas Scaling
+```javascript
+function resizeCanvas() {
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  canvas.style.width  = (W * s) + 'px';
+  canvas.style.height = (H * s) + 'px';
+}
+```
+
+- Canvas maintains 1280×960 aspect ratio
+- Scales to fit window (letterboxed if needed)
+- No distortion or stretching
+
+### Font Stack
+```css
+font-family: 'Courier New', monospace;
+```
+
+- Monospace font for technical aesthetic
+- Readable at all zoom levels
+- Consistent across platforms
+
+## Animation & Transitions
+
+### Button Transitions
+```css
+.menu-btn, .admin-btn, .shop-tab {
+  transition: all 0.2s;  /* or 0.15s for shop tabs */
+}
+```
+
+- 150–200ms fade on color changes
+- Hover states with background/color swap
+
+### Text Effects
+```css
+text-shadow: 0 0 20px #f5c518;  /* Menu title glow */
+```
+
+- Soft glow on main title
+- Creates emphasis without distraction
+
+## Z-Index Hierarchy
+
+```
+400 — Admin overlay
+300 — Vault shop
+200 — Shop panel
+100 — Menu
+ 50 — Canvas (implicit)
+  0 — Body/Background
+```
+
+## Accessibility Notes
+
+- High contrast (gold on dark, white on dark)
+- Large fonts for menus (18px+)
+- Monospace fonts for clarity
+- No color-only information (icons + text)
+- Cursor changes (crosshair for canvas, pointer for buttons)
+
+## CSS Classes Summary
+
+| Class | Purpose |
+|-------|---------|
+| `.menu-btn` | Main menu buttons |
+| `.menu-btn.red/green/blue` | Button color variants |
+| `.shop-tabs` | Weapon/upgrade category tabs |
+| `.shop-tab.active` | Currently selected tab |
+| `.shop-grid` | Item grid layout (4-column) |
+| `.admin-row` | Admin panel control row |
+| `.admin-btn.yellow/green` | Admin button variants |
+| `.ms-tab` | Vault shop tabs |
+| `.em`, `.tk` | Emerald/Token display colors |
+
+## Future Improvements
+
+1. **Dark Mode Toggle** — CSS custom properties for theme switching
+2. **Mobile Responsiveness** — Media queries for tablet/phone
+3. **Accessibility** — ARIA labels, focus indicators, keyboard navigation
+4. **Animations** — CSS keyframes for smooth transitions
+5. **CSS Grid System** — Modular layout utilities
+
