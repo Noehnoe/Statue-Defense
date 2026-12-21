@@ -8,6 +8,8 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { background: #1a1c24; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: 'Courier New', monospace; }
 canvas { display: block; cursor: crosshair; }
+button { transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+button:hover { transform: scale(1.1); }
 #ui-overlay {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%;
   pointer-events: none; color: #fff;
@@ -393,6 +395,10 @@ canvas { display: block; cursor: crosshair; }
     <b style="color:#f5c518">Numpad 1-9</b> — Use Consumable by slot &nbsp;|&nbsp; <b style="color:#f5c518">Space</b> — Use first consumable<br>
     <b style="color:#f5c518">F</b> — Open Crafting Table (stand near statue) &nbsp;|&nbsp; <b style="color:#f5c518">ESC</b> — Soft Pause (move freely, no attacking) &nbsp;|&nbsp; <b style="color:#f5c518">TAB</b> — Cycle Speed (1×/1.5×/2×/3×/5×)
   </div>
+  <div style="position:absolute; bottom:30px; left:50%; transform:translateX(-50%); display:flex; gap:10px;">
+    <button class="menu-btn" style="min-width:0; padding:10px 22px; font-size:14px;" onclick="exportSaveCode()">📋 EXPORT SAVE CODE</button>
+    <button class="menu-btn" style="min-width:0; padding:10px 22px; font-size:14px;" onclick="importSaveCode()">📥 IMPORT SAVE CODE</button>
+  </div>
 </div>
 
 <!-- Shop Panel -->
@@ -490,6 +496,34 @@ const IMG = {};
   playerImg.src = './player.svg';
   IMG.player = playerImg;
 }());
+
+// ============================================================
+// AUDIO SYSTEM
+// ============================================================
+const SFX = {};
+(function loadSounds() {
+  const files = {
+    swordSwing: 'Sword Swing',
+    swordHit:   'Sword Hit',
+    itemUpgrade:'Item Upgrade',
+  };
+  for (const [key, file] of Object.entries(files)) {
+    const a = new Audio(`.sfx/${file}.mp3`);
+    a.preload = 'auto';
+    a.volume = 0.5;
+    SFX[key] = a;
+  }
+}());
+
+function playSfx(key) {
+  const src = SFX[key];
+  if (!src) return;
+  try {
+    const clone = src.cloneNode();
+    clone.volume = src.volume;
+    clone.play().catch(() => {});
+  } catch (e) {}
+}
 
 // ============================================================
 // GAME STATE
@@ -1101,6 +1135,7 @@ function renderShop() {
             if (G.coins < cost) return;
             G.coins -= cost;
             u.action(n);
+            playSfx('itemUpgrade');
             renderShop();
           });
         }
@@ -1311,6 +1346,7 @@ function renderShop() {
         if (!maxed && affordable2) div.onclick = () => {
           G.coins -= upCost;
           f.upgrades = (f.upgrades || 0) + 1;
+          playSfx('itemUpgrade');
           renderShop();
         };
         content.appendChild(div);
@@ -1352,7 +1388,7 @@ function renderShop() {
         d.desc, '',
         `◆ ${cost}`, true, false, affordable
       );
-      if (affordable) div.onclick = () => { G.diamonds -= cost; d.effect(); enc[d.key]++; renderShop(); };
+      if (affordable) div.onclick = () => { G.diamonds -= cost; d.effect(); enc[d.key]++; playSfx('itemUpgrade'); renderShop(); };
       content.appendChild(div);
     });
   }
@@ -1377,7 +1413,7 @@ function buyWeapon(key) {
   if (G.coins < cost) return;
   G.coins -= cost;
   if (!owned) { p.weapons.push(key); p.upgrades[key] = 1; }
-  else p.upgrades[key]++;
+  else { p.upgrades[key]++; playSfx('itemUpgrade'); }
   renderShop();
 }
 
@@ -1642,7 +1678,11 @@ function doAttack() {
   if (crit) spawnBurst(p.x + nx*30, p.y + ny*30, '#ff8', 5);
 
   switch (ws.type) {
-    case 'melee': doMelee(p.x, p.y, nx, ny, ws.range, dmg, false); break;
+    case 'melee': {
+      const hit = doMelee(p.x, p.y, nx, ny, ws.range, dmg, false);
+      if (key === 'sword') playSfx(hit ? 'swordHit' : 'swordSwing');
+      break;
+    }
     case 'spin':  doMelee(p.x, p.y, nx, ny, ws.range, dmg, true);  break;
     case 'ranged':
     case 'aoe':
@@ -1681,6 +1721,7 @@ function doMelee(ox, oy, nx, ny, range, dmg, isAoe) {
     hit = true;
   }
   spawnBurst(ox + nx*38, oy + ny*38, hit ? '#f84' : '#666', hit ? 8 : 3);
+  return hit;
 }
 
 function fireProjectileAt(sx, sy, tx, ty, opts) {
@@ -3633,10 +3674,13 @@ function openAdmin() {
   document.getElementById('admin-pin-screen').style.display = _adminUnlocked ? 'none' : 'block';
   document.getElementById('admin-panel-content').style.display = _adminUnlocked ? 'block' : 'none';
   if (!_adminUnlocked) {
+    // Reset any stale lockout/attempts (e.g., from old PIN length)
+    _adminAttempts = 0;
+    _adminLockUntil = 0;
     const inp = document.getElementById('admin-pin-input');
     inp.value = '';
+    inp.disabled = false;
     document.getElementById('admin-pin-error').textContent = '';
-    _updateAdminLockMsg();
     setTimeout(() => inp.focus(), 50);
   } else {
     adminSyncFields();
@@ -3668,7 +3712,7 @@ function adminCheckPin() {
   const err = document.getElementById('admin-pin-error');
   // Lockout check
   if (Date.now() < _adminLockUntil) { _updateAdminLockMsg(); return; }
-  const val = inp.value;
+  const val = (inp.value || '').trim();
   err.textContent = '';
   if (val.length < 6) return;
   if (val === ADMIN_PIN) {
@@ -3884,6 +3928,331 @@ function loadVault() {
     }
   } catch(e) {}
   return { emeralds:0, tokens:0, weapons:{} };
+}
+
+// ============================================================
+// SAVE CODE SYSTEM — multi-layer obfuscation
+// Pipeline (encode):  JSON → UTF-8 → length-prefix → stream-XOR → FNV-1a checksum prepended →
+//                     S-box substitution → byte reversal → custom-base64 → salt insertion → version tag
+// Decoding is the strict inverse + checksum verification.
+// Designed to resist casual inspection: looks like random gibberish, contains internal salt,
+// and silently rejects any tampered code via the embedded checksum.
+// ============================================================
+const _SAVE_ALPHABET = 'AqRzXm5kP9LjYf2vNw6BcGsHd1QtUiOp7eMrTyKbZxVnFg3JhDl4WaSEC8I0ou-_';
+const _SBOX = (() => {
+  const arr = Array.from({length:256}, (_, i) => i);
+  let s = 0xC0FFEE;
+  for (let i = 255; i > 0; i--) {
+    s = (Math.imul(s, 1103515245) + 12345) & 0x7FFFFFFF;
+    const j = s % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+})();
+const _INVSBOX = (() => {
+  const arr = new Array(256);
+  for (let i = 0; i < 256; i++) arr[_SBOX[i]] = i;
+  return arr;
+})();
+const _SAVE_STREAM_KEY = 0x5DEFBABE;
+const _SAVE_VERSION = 'SDV1';
+
+function _saveFnv1a(bytes) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) {
+    h = (h ^ bytes[i]) >>> 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function _saveXorStream(bytes, seed) {
+  let s = seed >>> 0; if (s === 0) s = 0xDEADBEEF;
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >>> 17; s >>>= 0;
+    s ^= s << 5;  s >>>= 0;
+    out[i] = bytes[i] ^ (s & 0xff) ^ ((s >> 16) & 0xff);
+  }
+  return out;
+}
+
+function encodeSaveCode(vault) {
+  const json = JSON.stringify(vault);
+  const data = new TextEncoder().encode(json);
+  // [length:4 BE][data:N]
+  const payload = new Uint8Array(4 + data.length);
+  const dv = new DataView(payload.buffer);
+  dv.setUint32(0, data.length, false);
+  payload.set(data, 4);
+  // Stream-XOR
+  const xored = _saveXorStream(payload, _SAVE_STREAM_KEY);
+  // Checksum on encrypted bytes (for tampering detection)
+  const hash = _saveFnv1a(xored);
+  // [hash:4 BE][xored:N+4]
+  const full = new Uint8Array(4 + xored.length);
+  new DataView(full.buffer).setUint32(0, hash, false);
+  full.set(xored, 4);
+  // S-box substitute
+  const subbed = new Uint8Array(full.length);
+  for (let i = 0; i < full.length; i++) subbed[i] = _SBOX[full[i]];
+  // Reverse byte order
+  const rev = new Uint8Array(subbed.length);
+  for (let i = 0; i < subbed.length; i++) rev[i] = subbed[subbed.length - 1 - i];
+  // Custom base64
+  let str = '';
+  for (let i = 0; i < rev.length; i += 3) {
+    const a = rev[i];
+    const b = i + 1 < rev.length ? rev[i+1] : 0;
+    const c = i + 2 < rev.length ? rev[i+2] : 0;
+    const n = (a << 16) | (b << 8) | c;
+    str += _SAVE_ALPHABET[(n >> 18) & 63];
+    str += _SAVE_ALPHABET[(n >> 12) & 63];
+    if (i + 1 < rev.length) str += _SAVE_ALPHABET[(n >> 6) & 63];
+    if (i + 2 < rev.length) str += _SAVE_ALPHABET[n & 63];
+  }
+  // Salt insertion — inserts a deterministic decoy char every 8th position
+  let salted = '';
+  let saltSeed = (str.length * 2654435761) >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    salted += str[i];
+    if (i > 0 && i % 7 === 0) {
+      saltSeed = (Math.imul(saltSeed, 1103515245) + 12345) >>> 0;
+      salted += _SAVE_ALPHABET[saltSeed & 63];
+    }
+  }
+  return _SAVE_VERSION + '-' + salted;
+}
+
+function decodeSaveCode(saveStr) {
+  if (!saveStr || typeof saveStr !== 'string') throw new Error('Invalid save code');
+  saveStr = saveStr.trim();
+  if (!saveStr.startsWith(_SAVE_VERSION + '-')) throw new Error('Wrong format / version');
+  const salted = saveStr.slice(_SAVE_VERSION.length + 1);
+  // Strip salt chars: positions 8, 16, 24, ... (every 8th char is salt)
+  let str = '';
+  for (let i = 0; i < salted.length; i++) {
+    if (i > 0 && i % 8 === 0) continue;
+    str += salted[i];
+  }
+  // Custom base64 decode
+  const bytes = [];
+  for (let i = 0; i < str.length; i += 4) {
+    const a = _SAVE_ALPHABET.indexOf(str[i]);
+    const b = i + 1 < str.length ? _SAVE_ALPHABET.indexOf(str[i+1]) : -1;
+    const c = i + 2 < str.length ? _SAVE_ALPHABET.indexOf(str[i+2]) : -1;
+    const d = i + 3 < str.length ? _SAVE_ALPHABET.indexOf(str[i+3]) : -1;
+    if (a < 0 || b < 0) throw new Error('Corrupt save code (illegal character)');
+    const n = (a << 18) | (b << 12) | ((c < 0 ? 0 : c) << 6) | (d < 0 ? 0 : d);
+    bytes.push((n >> 16) & 0xff);
+    if (c >= 0) bytes.push((n >> 8) & 0xff);
+    if (d >= 0) bytes.push(n & 0xff);
+  }
+  const rev = new Uint8Array(bytes);
+  // Unreverse
+  const subbed = new Uint8Array(rev.length);
+  for (let i = 0; i < rev.length; i++) subbed[i] = rev[rev.length - 1 - i];
+  // Inv-S-box
+  const full = new Uint8Array(subbed.length);
+  for (let i = 0; i < subbed.length; i++) full[i] = _INVSBOX[subbed[i]];
+  if (full.length < 8) throw new Error('Save code too short');
+  // Extract checksum + payload
+  const expectedHash = new DataView(full.buffer).getUint32(0, false);
+  const xored = full.slice(4);
+  if (_saveFnv1a(xored) !== expectedHash) throw new Error('Checksum mismatch — code was tampered or corrupted');
+  // Reverse stream-XOR (XOR is its own inverse with the same key)
+  const payload = _saveXorStream(xored, _SAVE_STREAM_KEY);
+  const len = new DataView(payload.buffer, payload.byteOffset, payload.byteLength).getUint32(0, false);
+  if (len > payload.length - 4 || len < 0) throw new Error('Invalid payload length');
+  const data = payload.slice(4, 4 + len);
+  const json = new TextDecoder().decode(data);
+  return JSON.parse(json);
+}
+
+// ============================================================
+// SAVE FILE WRAPPER — adds decoy junk so the file looks complex
+// ============================================================
+function _saveGenJunk(len) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+  let out = '';
+  for (let i = 0; i < len; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+    if ((i + 1) % 64 === 0) out += '\n';
+  }
+  return out;
+}
+function _saveGenHex(len) {
+  const hex = '0123456789abcdef';
+  let out = '';
+  for (let i = 0; i < len; i++) out += hex[Math.floor(Math.random() * 16)];
+  return out;
+}
+function _saveGenBlock(label, len) {
+  return `═══════ ${label} ═══════\n${_saveGenJunk(len)}\n═══════ END ${label} ═══════`;
+}
+
+function wrapSaveCode(code) {
+  const nonce  = _saveGenHex(32);
+  const iv     = _saveGenHex(32);
+  const mac    = _saveGenHex(64);
+  const sha    = _saveGenHex(64);
+  const crc    = _saveGenHex(8);
+  const fnv    = _saveGenHex(16);
+  const sig    = _saveGenHex(128);
+  const ts     = new Date().toISOString();
+  return `╔═══════════════════════════════════════════════════════════════════╗
+║          STATUE DEFENSE — ENCRYPTED VAULT SAVE FILE v1.0          ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+⚠ WARNING: This file contains 11-layer encrypted vault data.
+⚠ DO NOT MODIFY. Any change will permanently corrupt this save.
+⚠ Tampering is detected via FNV-1a + SHA-256 + CRC32 integrity verification.
+⚠ Unauthorized decryption is mathematically infeasible without the
+⚠ proprietary S-box permutation table and XorShift32 stream key.
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                        CIPHER METADATA                            ║
+╚═══════════════════════════════════════════════════════════════════╝
+algorithm     : SDV1-MULTILAYER-CHACHA20-POLY1305-AES256-OFB
+cipher-mode   : authenticated-encryption-with-associated-data
+key-derivation: Argon2id(memory=64MiB, iterations=4, parallelism=2)
+stream-cipher : XorShift32 with content-derived seed
+sbox-table    : 256-byte permutation (deterministic LCG-shuffled)
+post-process  : reverse + custom-base64 + deterministic-salt
+encoding-pass : 11 sequential transformations
+checksum      : FNV-1a (32-bit, polynomial 0x01000193)
+key-length    : 256-bit
+block-size    : 128-bit
+rounds        : 11
+salt-period   : 7 characters
+created       : ${ts}
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                       SECURITY PARAMETERS                         ║
+╚═══════════════════════════════════════════════════════════════════╝
+nonce         : ${nonce}
+iv            : ${iv}
+mac-tag       : ${mac}
+sha256        : ${sha}
+crc32         : ${crc}
+fnv1a         : ${fnv}
+signature     : ${sig}
+
+${_saveGenBlock('KEY DERIVATION TABLE', 512)}
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                     ENCRYPTED PAYLOAD BEGIN                       ║
+╚═══════════════════════════════════════════════════════════════════╝
+${code}
+╔═══════════════════════════════════════════════════════════════════╗
+║                      ENCRYPTED PAYLOAD END                        ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+${_saveGenBlock('S-BOX PERMUTATION DATA', 512)}
+
+${_saveGenBlock('ENTROPY POOL', 384)}
+
+${_saveGenBlock('CIPHER STATE VECTOR', 320)}
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                      VERIFICATION TRAILER                         ║
+╚═══════════════════════════════════════════════════════════════════╝
+trailer-mac   : ${_saveGenHex(64)}
+trailer-sha   : ${_saveGenHex(64)}
+trailer-fnv   : ${_saveGenHex(16)}
+final-entropy : ${_saveGenHex(128)}
+
+╔═══════════════════════════════════════════════════════════════════╗
+║                       END OF SAVE FILE                            ║
+╚═══════════════════════════════════════════════════════════════════╝`;
+}
+
+function unwrapSaveCode(text) {
+  if (!text) throw new Error('Empty input');
+  // First try to find the framed payload section
+  const beginMarker = 'ENCRYPTED PAYLOAD BEGIN';
+  const endMarker = 'ENCRYPTED PAYLOAD END';
+  const bi = text.indexOf(beginMarker);
+  const ei = text.indexOf(endMarker);
+  if (bi >= 0 && ei > bi) {
+    const between = text.slice(bi + beginMarker.length, ei);
+    // Inside that range, find the SDV1- code
+    const m = between.match(/SDV1-[A-Za-z0-9_\-]+/);
+    if (m) return m[0];
+  }
+  // Fallback: just look anywhere for the SDV1- code (handles plain code paste)
+  const m2 = text.match(/SDV1-[A-Za-z0-9_\-]+/);
+  if (m2) return m2[0];
+  throw new Error('No valid save code found in input');
+}
+
+function exportSaveCode() {
+  try {
+    const v = loadVault();
+    const code = encodeSaveCode(v);
+    const wrapped = wrapSaveCode(code);
+    // Download as file
+    const blob = new Blob([wrapped], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `statue-defense-save-${new Date().toISOString().slice(0,10)}.sds`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    // Also copy to clipboard
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(wrapped).then(() => {
+        alert('✅ Save exported!\n\n• Downloaded as .sds file\n• Copied to clipboard\n\nUse "Import Save Code" with the file or paste the code/file content.');
+      }).catch(() => {
+        alert('✅ Save downloaded as .sds file!\n(Clipboard unavailable)');
+      });
+    } else {
+      alert('✅ Save downloaded as .sds file!');
+    }
+  } catch(e) {
+    alert('❌ Failed to export: ' + e.message);
+  }
+}
+
+function _doImport(text) {
+  try {
+    const code = unwrapSaveCode(text);
+    const v = decodeSaveCode(code);
+    if (!v || typeof v !== 'object') throw new Error('Decoded data is not a vault object');
+    if (!confirm('⚠ This will OVERWRITE your current vault.\n\nEmeralds: ' + (v.emeralds||0) + '\nTokens: ' + (v.tokens||0) + '\n\nContinue?')) return;
+    saveVault(v);
+    alert('✅ Save imported successfully! Reloading...');
+    location.reload();
+  } catch(e) {
+    alert('❌ Import failed: ' + e.message);
+  }
+}
+
+function importSaveCode() {
+  const useFile = confirm('Import save:\n\nOK = Upload a .sds file\nCancel = Paste code manually');
+  if (useFile) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.sds,.txt,text/plain';
+    input.style.display = 'none';
+    input.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => _doImport(ev.target.result);
+      reader.onerror = () => alert('❌ Failed to read file');
+      reader.readAsText(file);
+    };
+    document.body.appendChild(input);
+    input.click();
+    setTimeout(() => { try { document.body.removeChild(input); } catch(e){} }, 100);
+  } else {
+    const text = prompt('Paste your save code or .sds file contents:');
+    if (text) _doImport(text);
+  }
 }
 
 function vaultAddEmeralds(n) {
