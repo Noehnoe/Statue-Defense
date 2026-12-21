@@ -160,3 +160,23 @@ All progress saved to localStorage (key: `statueDefenseVault`):
 ## Credits
 
 Built with vanilla HTML5 Canvas + JavaScript. No external libraries.
+
+## IU Arena version
+
+`index.html` in the repository root is the GitHub Pages game and needs no build. The IU Arena version is generated from it into `arena/`:
+
+- `arena/index.html`, `arena/style.css`, `arena/game.js` and `arena/assets/` (PNG sprites converted from the SVGs, plus the sound effects the game uses)
+- Progress (the Vault) is saved through `IUArena.storage` under `progress.v1`. Outside Arena it is kept in temporary memory.
+- There are no browser dialogs, downloads, clipboard or page reloads. Save codes are shown and entered in in-game boxes.
+- Touch controls on phones and tablets: a joystick to move, and buttons for attack, shop, weapon, item, turret mode, pause and speed.
+- `IUArenaTest` hooks and the `IUArenaDemo` recording mode. See `IU-VIDEO.md`.
+
+Rebuild and test (Node.js and a Playwright Chromium are needed):
+
+```
+cd tools && npm install && cd ..
+node tools/build-arena.mjs
+node tools/test-arena.mjs
+```
+
+The build is in `tools/build-arena.mjs` and `tools/arena-src/`. After changing `index.html`, rebuild `arena/`.

@@ -1,0 +1,69 @@
+
+/* ============================================================
+   IU ARENA additions (tools/arena-src/arena.css)
+   ============================================================ */
+html, body { width: 100%; max-width: 100vw; overflow: hidden; touch-action: none; }
+#admin-pin-input { -webkit-text-security: disc; }
+
+/* In-game dialogs (replace alert / confirm / prompt) */
+.iu-dialog {
+  position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center; padding: 12px;
+}
+.iu-dialog-box {
+  background: #0d0f1a; border: 2px solid #f5c518; border-radius: 8px; color: #fff;
+  padding: 20px 22px; width: 560px; max-width: 100%; max-height: 90vh; overflow-y: auto;
+  font-family: 'Courier New', monospace; text-align: center;
+}
+.iu-dialog-box h2 { color: #f5c518; font-size: 18px; letter-spacing: 2px; margin-bottom: 10px; }
+.iu-dialog-box p { white-space: pre-line; line-height: 1.5; margin-bottom: 12px; font-size: 14px; color: #ddd; }
+.iu-dialog-text {
+  width: 100%; height: 160px; background: #111; color: #9f9; border: 1px solid #444;
+  font-family: 'Courier New', monospace; font-size: 11px; padding: 8px; resize: none; margin-bottom: 12px;
+  user-select: text; -webkit-user-select: text; touch-action: auto;
+}
+.iu-dialog-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.iu-dialog-buttons .menu-btn { min-width: 120px; padding: 10px 18px; font-size: 14px; margin: 0; }
+
+/* Touch controls: shown only on touch screens during play */
+#touch-ui { display: none; }
+body.touch.playing #touch-ui { display: block; }
+#touch-ui { position: fixed; inset: 0; pointer-events: none; z-index: 150; }
+#tc-stick {
+  position: absolute; left: 18px; bottom: 18px; width: 140px; height: 140px; border-radius: 50%;
+  background: rgba(255,255,255,0.08); border: 2px solid rgba(245,197,24,0.55); pointer-events: auto; touch-action: none;
+}
+#tc-knob {
+  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%;
+  background: rgba(245,197,24,0.45); transform: translate(-50%,-50%); pointer-events: none;
+}
+.tc-btns { position: absolute; right: 14px; bottom: 14px; display: grid; grid-template-columns: repeat(3, 58px); gap: 8px; pointer-events: none; }
+.tc-btn {
+  width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(245,197,24,0.7);
+  background: rgba(20,22,32,0.75); color: #f5c518; font-size: 22px; pointer-events: auto; touch-action: none;
+  font-family: 'Courier New', monospace; display: flex; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none;
+}
+.tc-btn:hover { transform: none; }
+.tc-btn small { font-size: 9px; display: block; }
+#tc-atk { grid-column: 3; grid-row: 1 / span 2; height: 124px; border-radius: 30px; background: rgba(120,30,30,0.75); color: #fff; font-size: 30px; }
+
+/* Narrow screens (phones in portrait) */
+@media (max-width: 700px) {
+  #menu { padding: 12px; overflow-y: auto; justify-content: center; }
+  #menu h1 { font-size: 30px; letter-spacing: 2px; text-align: center; }
+  #menu p.subtitle { text-align: center; padding: 0 10px; }
+  .menu-btn { min-width: 0; width: min(280px, 90vw); padding: 12px 16px; font-size: 16px; }
+  #controls-info { font-size: 11px !important; line-height: 1.8 !important; padding: 10px !important; max-width: 94vw; }
+  #save-code-bar { position: static !important; transform: none !important; flex-direction: column; align-items: center; margin-top: 10px; }
+  #save-code-bar .menu-btn { width: min(280px, 90vw); }
+  #shop-panel { width: 96vw; padding: 16px 10px 12px; max-height: 92vh; }
+  .shop-grid { grid-template-columns: 1fr; }
+  #admin-box { width: 96vw; padding: 18px 14px; }
+  #meta-shop-box { padding: 18px 12px; margin: 10px auto; }
+  .ms-currency-bar { flex-wrap: wrap; gap: 8px; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  #shop-panel { width: 94vw; }
+  .shop-grid { grid-template-columns: repeat(2, 1fr); }
+}

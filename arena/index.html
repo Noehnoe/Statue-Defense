@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statue Defense</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<div id="ui-overlay">
+  <div id="wave-banner"></div>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-overlay">
+  <div id="admin-box">
+    <button id="admin-close" onclick="closeAdmin()">✕</button>
+
+    <!-- PIN screen -->
+    <div id="admin-pin-screen">
+      <h2>⚠ ADMIN ACCESS</h2>
+      <p>Enter PIN to continue</p>
+      <input id="admin-pin-input" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" oninput="adminCheckPin()">
+      <div id="admin-pin-error"></div>
+    </div>
+
+    <!-- Admin panel (hidden until PIN correct) -->
+    <div id="admin-panel-content" style="display:none">
+      <h2>⚙ ADMIN PANEL</h2>
+
+      <h3>🌊 WAVE</h3>
+      <div class="admin-row">
+        <label>Set Wave</label>
+        <input type="number" id="adm-wave" min="1" max="100" value="1">
+        <button class="admin-btn yellow" onclick="adminSetWave()">Apply</button>
+      </div>
+      <div class="admin-row">
+        <label>Skip to next wave immediately</label>
+        <button class="admin-btn" onclick="adminSkipWave()">Skip Wave</button>
+      </div>
+
+      <h3>💰 RESOURCES</h3>
+      <div class="admin-row">
+        <label>Coins 🪙</label>
+        <input type="number" id="adm-coins" min="0" value="0">
+        <button class="admin-btn yellow" onclick="adminSetCoins()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Add Coins</label>
+        <input type="number" id="adm-addcoins" min="0" value="1000">
+        <button class="admin-btn green" onclick="adminAddCoins()">+ Add</button>
+      </div>
+      <div class="admin-row">
+        <label>Diamonds ◆</label>
+        <input type="number" id="adm-diamonds" min="0" value="0">
+        <button class="admin-btn yellow" onclick="adminSetDiamonds()">Set</button>
+      </div>
+
+      <h3>❤ PLAYER</h3>
+      <div class="admin-row">
+        <label>HP</label>
+        <input type="number" id="adm-hp" min="1" value="100">
+        <button class="admin-btn yellow" onclick="adminSetHp()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Max HP</label>
+        <input type="number" id="adm-maxhp" min="1" value="100">
+        <button class="admin-btn yellow" onclick="adminSetMaxHp()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Full heal</label>
+        <button class="admin-btn green" onclick="adminFullHeal()">Heal to Full</button>
+      </div>
+      <div class="admin-row">
+        <label>Revives</label>
+        <input type="number" id="adm-revives" min="0" max="99" value="1">
+        <button class="admin-btn yellow" onclick="adminSetRevives()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Invincibility (seconds)</label>
+        <input type="number" id="adm-invincible" min="0" value="10">
+        <button class="admin-btn green" onclick="adminInvincible()">Apply</button>
+      </div>
+
+      <h3>🗿 STATUE</h3>
+      <div class="admin-row">
+        <label>Statue HP</label>
+        <input type="number" id="adm-statuehp" min="0" value="1000">
+        <button class="admin-btn yellow" onclick="adminSetStatueHp()">Set</button>
+      </div>
+      <div class="admin-row">
+        <label>Repair statue to full</label>
+        <button class="admin-btn green" onclick="adminRepairStatue()">Repair</button>
+      </div>
+
+      <h3>💎 VAULT CURRENCY</h3>
+      <div class="admin-row">
+        <label>Emeralds 💎</label>
+        <input type="number" id="adm-emeralds" min="0" value="100">
+        <button class="admin-btn green" onclick="adminAddEmeralds()">+ Add</button>
+      </div>
+      <div class="admin-row">
+        <label>Tokens 🏆</label>
+        <input type="number" id="adm-tokens" min="0" value="500">
+        <button class="admin-btn green" onclick="adminAddTokens()">+ Add</button>
+      </div>
+      <div class="admin-row">
+        <label>Unlock all crate weapons (add to vault)</label>
+        <button class="admin-btn green" onclick="adminUnlockCrateWeapons()">Unlock Crates</button>
+      </div>
+
+      <h3>⚔ UNLOCK</h3>
+      <div class="admin-row">
+        <label>Unlock all weapons</label>
+        <button class="admin-btn green" onclick="adminUnlockWeapons()">Unlock All</button>
+      </div>
+      <div class="admin-row">
+        <label>Max all weapon upgrades</label>
+        <button class="admin-btn green" onclick="adminMaxWeapons()">Max Upgrades</button>
+      </div>
+      <div class="admin-row">
+        <label>Best armor</label>
+        <button class="admin-btn green" onclick="adminBestArmor()">Equip Diamond</button>
+      </div>
+      <div class="admin-row">
+        <label>Fill all potions (x10 each)</label>
+        <button class="admin-btn green" onclick="adminFillPotions()">Fill Potions</button>
+      </div>
+
+      <h3>💀 ENEMIES</h3>
+      <div class="admin-row">
+        <label>Kill all enemies now</label>
+        <button class="admin-btn" onclick="adminKillAll()">Kill All</button>
+      </div>
+      <div class="admin-row">
+        <label>Clear spawn queue</label>
+        <button class="admin-btn" onclick="adminClearQueue()">Clear Queue</button>
+      </div>
+
+      <h3>⚠ DANGER</h3>
+      <div class="admin-row">
+        <label>Destroy statue (game over)</label>
+        <button class="admin-btn" onclick="adminDestroyStatue()">Destroy Statue</button>
+      </div>
+      <div class="admin-row">
+        <label>Reset game</label>
+        <button class="admin-btn" onclick="adminReset()">Reset</button>
+      </div>
+
+      <h3>💥 DELETE ALL PROGRESS</h3>
+      <div class="admin-row">
+        <label>⚠⚠⚠ Permanently delete vault, emeralds, tokens, and all unlocks</label>
+        <button class="admin-btn red" style="background:#cc2222" onclick="adminDeleteProgress()">DELETE PROGRESS</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Meta-Shop Overlay -->
+<div id="meta-shop-overlay">
+  <div id="meta-shop-box">
+    <button class="ms-close-btn" onclick="closeMetaShop()">✕</button>
+    <h2>◈ VAULT SHOP</h2>
+    <p class="ms-subtitle">Spend emeralds earned from runs to unlock powerful gear</p>
+    <div class="ms-currency-bar">
+      <span class="em">💎 <span id="ms-em-display">0</span> Emeralds</span>
+      <span class="tk">🏆 <span id="ms-tk-display">0</span> Tokens</span>
+    </div>
+    <div id="meta-shop-tabs">
+      <button class="ms-tab active" onclick="msTab('crates',this)">📦 Crates</button>
+      <button class="ms-tab" onclick="msTab('perks',this)">⭐ Token Shop</button>
+      <button class="ms-tab" onclick="msTab('vault',this)">🎒 My Vault</button>
+    </div>
+    <div id="meta-shop-content"></div>
+    <button class="ms-back-btn" onclick="closeMetaShop()">← BACK TO MENU</button>
+  </div>
+</div>
+
+<!-- Main Menu -->
+<div id="menu">
+  <h1>STATUE DEFENSE</h1>
+  <p class="subtitle">Protect the ancient statue through 100 waves</p>
+  <button class="menu-btn green" data-iu-start onclick="startGame()">▶ PLAY</button>
+  <button class="menu-btn blue" onclick="openMetaShop()">◈ VAULT SHOP</button>
+  <button class="menu-btn" onclick="toggleControls()">CONTROLS</button>
+  <div id="controls-info" style="display:none; text-align:center; color:#888; font-size:13px; margin-top:12px; line-height:2.1; background:rgba(255,255,255,0.04); padding:14px 24px; border-radius:6px; border:1px solid #222;">
+    <b style="color:#f5c518">WASD</b> — Move &nbsp;|&nbsp; <b style="color:#f5c518">Mouse Click</b> — Attack<br>
+    <b style="color:#f5c518">1-9</b> — Switch Weapon &nbsp;|&nbsp; <b style="color:#f5c518">Scroll Wheel</b> — Cycle Weapon<br>
+    <b style="color:#f5c518">Numpad 1-9</b> — Use Consumable by slot &nbsp;|&nbsp; <b style="color:#f5c518">Space</b> — Use first consumable<br>
+    <b style="color:#f5c518">F</b> — Open Crafting Table (stand near statue) &nbsp;|&nbsp; <b style="color:#f5c518">ESC</b> — Soft Pause (move freely, no attacking) &nbsp;|&nbsp; <b style="color:#f5c518">TAB</b> — Cycle Speed (1×/1.5×/2×/3×/5×)
+  </div>
+  <div id="save-code-bar" style="position:absolute; bottom:30px; left:50%; transform:translateX(-50%); display:flex; gap:10px;">
+    <button class="menu-btn" style="min-width:0; padding:10px 22px; font-size:14px;" onclick="exportSaveCode()">📋 EXPORT SAVE CODE</button>
+    <button class="menu-btn" style="min-width:0; padding:10px 22px; font-size:14px;" onclick="importSaveCode()">📥 IMPORT SAVE CODE</button>
+  </div>
+</div>
+
+<!-- Shop Panel -->
+<div id="shop-panel">
+  <button id="close-shop" onclick="closeShop()">✕</button>
+  <h2 id="shop-title">⚒ CRAFTING TABLE</h2>
+  <div class="shop-tabs">
+    <button class="shop-tab active" data-tab="weapons" onclick="switchShopTab('weapons',this)">⚔ Weapons</button>
+    <button class="shop-tab" data-tab="upgrades" onclick="switchShopTab('upgrades',this)">↑ Upgrades</button>
+    <button class="shop-tab" data-tab="consumables" onclick="switchShopTab('consumables',this)">⚗ Items</button>
+    <button class="shop-tab" data-tab="potions" onclick="switchShopTab('potions',this)">🧪 Potions</button>
+    <button class="shop-tab" data-tab="food" onclick="switchShopTab('food',this)">🍎 Food</button>
+    <button class="shop-tab" data-tab="armor" onclick="switchShopTab('armor',this)">🛡 Armor</button>
+    <button class="shop-tab" data-tab="defenses" onclick="switchShopTab('defenses',this)">🏗 Defenses</button>
+    <button class="shop-tab" data-tab="farms" onclick="switchShopTab('farms',this)">🌾 Farms</button>
+    <button class="shop-tab" data-tab="enchants" onclick="switchShopTab('enchants',this)">◆ Enchants</button>
+  </div>
+  <div id="shop-content" class="shop-grid"></div>
+  <div class="shop-footer">
+    <span class="controls-hint">Click to buy • ESC or ✕ to close</span>
+    <span id="shop-continue-btn" style="display:none;"></span>
+  </div>
+</div>
+
+<div id="touch-ui">
+  <div id="tc-stick"><div id="tc-knob"></div></div>
+  <div class="tc-btns">
+    <button type="button" class="tc-btn" id="tc-shop" aria-label="Shop">⚒</button>
+    <button type="button" class="tc-btn" id="tc-wpn" aria-label="Next weapon">⇄</button>
+    <button type="button" class="tc-btn" id="tc-atk" aria-label="Attack">⚔</button>
+    <button type="button" class="tc-btn" id="tc-item" aria-label="Use item">🧪</button>
+    <button type="button" class="tc-btn" id="tc-turret" aria-label="Turret mode">🗼</button>
+    <button type="button" class="tc-btn" id="tc-pause" aria-label="Pause">⏸</button>
+    <button type="button" class="tc-btn" id="tc-speed" aria-label="Game speed">⏩</button>
+  </div>
+</div>
+
+<!-- Assets for the canvas and sound effects (read by id) -->
+<img id="img-sword" data-sprite="sword" hidden src="assets/img/sword.png" alt="">
+<img id="img-bow" data-sprite="bow" hidden src="assets/img/bow.png" alt="">
+<img id="img-crossbow" data-sprite="crossbow" hidden src="assets/img/crossbow.png" alt="">
+<img id="img-chakram" data-sprite="chakram" hidden src="assets/img/chakram.png" alt="">
+<img id="img-flail" data-sprite="flail" hidden src="assets/img/flail.png" alt="">
+<img id="img-fireball" data-sprite="fireball" hidden src="assets/img/fireball.png" alt="">
+<img id="img-molotov" data-sprite="molotov" hidden src="assets/img/molotov.png" alt="">
+<img id="img-icestaff" data-sprite="icestaff" hidden src="assets/img/ice_staff.png" alt="">
+<img id="img-lightning" data-sprite="lightning" hidden src="assets/img/lightning_staff.png" alt="">
+<img id="img-arrow" data-sprite="arrow" hidden src="assets/img/arrow.png" alt="">
+<img id="img-lightning_bolt" data-sprite="lightning_bolt" hidden src="assets/img/lightning_bolt.png" alt="">
+<img id="img-ice_shard" data-sprite="ice_shard" hidden src="assets/img/ice_shard.png" alt="">
+<img id="img-sunlance" data-sprite="sunlance" hidden src="assets/img/sun_lance.png" alt="">
+<img id="img-infernobow" data-sprite="infernobow" hidden src="assets/img/inferno_bow.png" alt="">
+<img id="img-shadowchain" data-sprite="shadowchain" hidden src="assets/img/shadow_chain.png" alt="">
+<img id="img-stormstaff" data-sprite="stormstaff" hidden src="assets/img/storm_staff.png" alt="">
+<img id="img-reaperblade" data-sprite="reaperblade" hidden src="assets/img/reaper_blade.png" alt="">
+<img id="img-voidblade" data-sprite="voidblade" hidden src="assets/img/void_blade.png" alt="">
+<img id="img-soulreaper" data-sprite="soulreaper" hidden src="assets/img/soul_reaper.png" alt="">
+<img id="img-abyssalstorm" data-sprite="abyssalstorm" hidden src="assets/img/abyssal_storm.png" alt="">
+<img id="img-doomcannon" data-sprite="doomcannon" hidden src="assets/img/doom_cannon.png" alt="">
+<img id="img-godslancer" data-sprite="godslancer" hidden src="assets/img/gods_lance.png" alt="">
+<img id="img-solar_bolt" data-sprite="solar_bolt" hidden src="assets/img/solar_bolt.png" alt="">
+<img id="img-fire_arrow" data-sprite="fire_arrow" hidden src="assets/img/fire_arrow.png" alt="">
+<img id="img-lightning_orb" data-sprite="lightning_orb" hidden src="assets/img/lightning_orb.png" alt="">
+<img id="img-cannonball" data-sprite="cannonball" hidden src="assets/img/cannonball.png" alt="">
+<img id="img-disc" data-sprite="disc" hidden src="assets/img/disc.png" alt="">
+<img id="img-player" data-sprite="player" hidden src="assets/img/player.png" alt="">
+<audio id="sfx-swordSwing" preload="auto" src="assets/sfx/sword-swing.mp3"></audio>
+<audio id="sfx-swordHit" preload="auto" src="assets/sfx/sword-hit.mp3"></audio>
+<audio id="sfx-itemUpgrade" preload="auto" src="assets/sfx/item-upgrade.mp3"></audio>
+
+<script src="game.js"></script>
+</body>
+</html>
