@@ -2,11 +2,13 @@
   "name": "statue-defense-arena-tools",
   "private": true,
   "type": "module",
-  "description": "Builds and tests the IU Arena version (arena/). The GitHub Pages game (root index.html) needs no build.",
+  "description": "Builds and tests the IU Arena version (arena/). Run `npm run release` after every change to ../index.html, before committing.",
   "scripts": {
     "build": "node build-arena.mjs",
+    "build:dev": "node build-arena.mjs --dev",
     "test": "node test-arena.mjs",
-    "all": "node build-arena.mjs && node test-arena.mjs"
+    "release": "node build-arena.mjs && node test-arena.mjs",
+    "demo": "node render-demo.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.49.1"

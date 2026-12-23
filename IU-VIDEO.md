@@ -66,8 +66,8 @@ Videos, frames and test recordings stay in `tools/out/`, which is not committed 
 ## Making your own video: on camera or faceless
 
 You can record any video yourself and talk about your game: a trailer, tips, how you made it, or a walkthrough. Videos with narration or captions can be up to 3 minutes long.
-- **Faceless:** show only gameplay, with your own voice or captions if you want. This is the easiest choice.
-- **On camera:** if you appear in the video, a parent must give permission for that specific video before you submit it. An IU reviewer checks this with your parent before publication. No other people may appear in the video.
+- **Faceless:** show only gameplay, with captions instead of your face or voice. This is the easiest choice.
+- **On camera or narrated:** if you appear in the video or narrate it, IU asks a parent for permission through the parent account after review. The parent can approve just this recording, or 12 months of your videos in IU Arena. No other people may appear in the video.
 - Never use an AI-made face or voice of a child. Do not show your name, school, address, email, chats or other personal details.
 - Only use music you made yourself or have a licence for.
 

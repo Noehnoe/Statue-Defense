@@ -170,13 +170,14 @@ Built with vanilla HTML5 Canvas + JavaScript. No external libraries.
 - There are no browser dialogs, downloads, clipboard or page reloads. Save codes are shown and entered in in-game boxes.
 - Touch controls on phones and tablets: a joystick to move, and buttons for attack, shop, weapon, item, turret mode, pause and speed.
 - `IUArenaTest` hooks and the `IUArenaDemo` recording mode. See `IU-VIDEO.md`.
+- The admin panel (PIN, `*` shortcut, commands that give rewards or invincibility) is not in the player build. `node tools/build-arena.mjs --dev` makes a test build with it in `tools/out/arena-dev/`, which is not committed.
 
-Rebuild and test (Node.js and a Playwright Chromium are needed):
+Release after every change to `index.html` (Node.js and a Playwright Chromium are needed):
 
 ```
-cd tools && npm install && cd ..
-node tools/build-arena.mjs
-node tools/test-arena.mjs
+cd tools
+npm install        # once
+npm run release    # rebuilds arena/ and runs all tests
 ```
 
-The build is in `tools/build-arena.mjs` and `tools/arena-src/`. After changing `index.html`, rebuild `arena/`.
+Then commit `index.html` and `arena/` together. A plain push without `npm run release` leaves an old `arena/` build, and the Arena players keep the old version. The test `release: arena/ matches a fresh build` catches this.

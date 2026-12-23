@@ -77,6 +77,8 @@ function _uiDialog(opts) {
       area = document.createElement('textarea');
       area.className = 'iu-dialog-text';
       area.spellcheck = false;
+      area.setAttribute('autocomplete', 'off');
+      area.maxLength = 32768;               // save codes are a few KB
       area.value = opts.textarea.value || '';
       area.readOnly = !!opts.textarea.readonly;
       if (opts.textarea.placeholder) area.placeholder = opts.textarea.placeholder;
@@ -565,8 +567,6 @@ window.addEventListener('keydown', e => {
     mouse.spacePressed = true;
     e.preventDefault();
   }
-  // Admin panel
-  if (e.key === '*') { openAdmin(); e.preventDefault(); }
 });
 window.addEventListener('keyup', e => {
   keys[e.code] = false;
@@ -656,7 +656,6 @@ function toggleTurretMode() {
 }
 
 function onEscape() {
-  if (document.getElementById('admin-overlay').style.display !== 'none') { closeAdmin(); return; }
   if (G.phase === 'gameover' || G.phase === 'victory') return;
   if (G.placing) { G.placing = null; return; }
   if (G.shopOpen) { closeShop(); return; }
@@ -3191,7 +3190,7 @@ function triggerGameOver() {
 }
 
 function showEndScreen(won) {
-  grantRunRewards(won, G.level);
+  if (!G._rewardsGranted) { G._rewardsGranted = true; grantRunRewards(won, G.level); }
   const v = loadVault();
   const rewardText = won
     ? `<p style="color:#f5c518;font-size:15px;margin-bottom:6px;">🏆 +500 Tokens earned!</p>`
@@ -3323,205 +3322,6 @@ function loop(ts) {
 
 // ============================================================
 // ============================================================
-// ADMIN PANEL
-// ============================================================
-const ADMIN_PIN = '124578';
-let _adminUnlocked = false;
-let _adminAttempts = 0;
-let _adminLockUntil = 0;
-
-function openAdmin() {
-  document.getElementById('admin-overlay').style.display = 'flex';
-  document.getElementById('admin-pin-screen').style.display = _adminUnlocked ? 'none' : 'block';
-  document.getElementById('admin-panel-content').style.display = _adminUnlocked ? 'block' : 'none';
-  if (!_adminUnlocked) {
-    // Reset any stale lockout/attempts (e.g., from old PIN length)
-    _adminAttempts = 0;
-    _adminLockUntil = 0;
-    const inp = document.getElementById('admin-pin-input');
-    inp.value = '';
-    inp.disabled = false;
-    document.getElementById('admin-pin-error').textContent = '';
-    setTimeout(() => inp.focus(), 50);
-  } else {
-    adminSyncFields();
-  }
-  if (G) G.paused = true;
-}
-
-function closeAdmin() {
-  document.getElementById('admin-overlay').style.display = 'none';
-  if (G) G.paused = false;
-}
-
-function _updateAdminLockMsg() {
-  const remaining = Math.ceil((_adminLockUntil - Date.now()) / 1000);
-  const inp = document.getElementById('admin-pin-input');
-  const err = document.getElementById('admin-pin-error');
-  if (remaining > 0) {
-    err.textContent = `⏳ Too many attempts. Wait ${remaining}s`;
-    inp.disabled = true;
-    setTimeout(_updateAdminLockMsg, 500);
-  } else {
-    inp.disabled = false;
-    if (err.textContent.startsWith('⏳')) err.textContent = '';
-  }
-}
-
-function adminCheckPin() {
-  const inp = document.getElementById('admin-pin-input');
-  const err = document.getElementById('admin-pin-error');
-  // Lockout check
-  if (Date.now() < _adminLockUntil) { _updateAdminLockMsg(); return; }
-  const val = (inp.value || '').trim();
-  err.textContent = '';
-  if (val.length < 6) return;
-  if (val === ADMIN_PIN) {
-    _adminUnlocked = true;
-    _adminAttempts = 0;
-    document.getElementById('admin-pin-screen').style.display = 'none';
-    document.getElementById('admin-panel-content').style.display = 'block';
-    adminSyncFields();
-  } else {
-    _adminAttempts++;
-    inp.value = '';
-    if (_adminAttempts >= 5) {
-      _adminLockUntil = Date.now() + 30000;
-      _adminAttempts = 0;
-      inp.disabled = true;
-      _updateAdminLockMsg();
-    } else {
-      err.textContent = `✕ Incorrect PIN (${5 - _adminAttempts} attempt${5 - _adminAttempts !== 1 ? 's' : ''} left)`;
-    }
-  }
-}
-
-function adminSyncFields() {
-  if (!G) { document.getElementById('admin-panel-content').innerHTML = '<p style="color:#f55;text-align:center;padding:20px;">Start a game first to use admin controls.</p>'; return; }
-  document.getElementById('adm-wave').value     = G.level;
-  document.getElementById('adm-coins').value    = G.coins;
-  document.getElementById('adm-addcoins').value = 1000;
-  document.getElementById('adm-diamonds').value = G.diamonds;
-  document.getElementById('adm-hp').value       = G.player.hp;
-  document.getElementById('adm-maxhp').value    = G.player.maxHp;
-  document.getElementById('adm-revives').value  = G.revives;
-  document.getElementById('adm-invincible').value = 10;
-  document.getElementById('adm-statuehp').value = G.statue.hp;
-}
-
-function adminSetWave() {
-  const v = Math.max(1, Math.min(100, parseInt(document.getElementById('adm-wave').value)||1));
-  G.level = v;
-  closeAdmin();
-  startWave();
-}
-function adminSkipWave() {
-  closeAdmin();
-  G.enemies = []; G.spawnQueue = []; G.enemiesLeft = 0;
-  waveComplete();
-}
-function adminSetCoins() {
-  G.coins = Math.max(0, parseInt(document.getElementById('adm-coins').value)||0);
-  adminSyncFields();
-}
-function adminAddCoins() {
-  G.coins += Math.max(0, parseInt(document.getElementById('adm-addcoins').value)||0);
-  adminSyncFields();
-}
-function adminSetDiamonds() {
-  G.diamonds = Math.max(0, parseInt(document.getElementById('adm-diamonds').value)||0);
-  adminSyncFields();
-}
-function adminSetHp() {
-  const v = Math.max(1, parseInt(document.getElementById('adm-hp').value)||1);
-  G.player.hp = Math.min(v, G.player.maxHp);
-  adminSyncFields();
-}
-function adminSetMaxHp() {
-  const v = Math.max(1, parseInt(document.getElementById('adm-maxhp').value)||1);
-  G.player.maxHp = v;
-  G.player.hp = Math.min(G.player.hp, v);
-  adminSyncFields();
-}
-function adminFullHeal() {
-  G.player.hp = G.player.maxHp;
-  adminSyncFields();
-}
-function adminSetRevives() {
-  G.revives = Math.max(0, parseInt(document.getElementById('adm-revives').value)||0);
-  adminSyncFields();
-}
-function adminInvincible() {
-  const secs = Math.max(0, parseInt(document.getElementById('adm-invincible').value)||0);
-  G.player.invincible = secs * 60;
-}
-function adminSetStatueHp() {
-  const v = Math.max(0, parseInt(document.getElementById('adm-statuehp').value)||0);
-  G.statue.hp = Math.min(v, G.statue.maxHp);
-  adminSyncFields();
-}
-function adminRepairStatue() {
-  G.statue.hp = G.statue.maxHp;
-  adminSyncFields();
-}
-function adminUnlockWeapons() {
-  for (const key of Object.keys(WD)) {
-    if (!G.player.weapons.includes(key)) G.player.weapons.push(key);
-  }
-}
-function adminMaxWeapons() {
-  for (const key of Object.keys(WD)) G.player.upgrades[key] = 5;
-}
-function adminBestArmor() {
-  G.player.armor = 'diamond';
-}
-function adminFillPotions() {
-  for (const key of CONSUMABLE_ORDER) G.player.consumables[key] = 10;
-}
-function adminAddEmeralds() {
-  const n = parseInt(document.getElementById('adm-emeralds').value)||0;
-  vaultAddEmeralds(n);
-  showBanner(`+${n} Emeralds added to vault!`);
-}
-function adminAddTokens() {
-  const n = parseInt(document.getElementById('adm-tokens').value)||0;
-  vaultAddTokens(n);
-  showBanner(`+${n} Tokens added to vault!`);
-}
-function adminUnlockCrateWeapons() {
-  for (const key of Object.keys(CRATE_WD)) vaultAddWeapon(key);
-  showBanner('All crate weapons added to vault!');
-}
-function adminKillAll() {
-  for (const e of G.enemies) e.hp = 0;
-}
-function adminClearQueue() {
-  G.spawnQueue = [];
-  G.enemiesLeft = G.enemies.length;
-}
-function adminDestroyStatue() {
-  G.statue.hp = 0;
-  closeAdmin();
-  triggerGameOver();
-}
-function adminReset() {
-  closeAdmin();
-  _adminUnlocked = false;
-  startGame();
-}
-
-async function adminDeleteProgress() {
-  // IU Arena: in-game confirmations and an in-place reset
-  for (let i = 1; i < 5; i++) {
-    if (!await uiConfirm(`⚠️ Are you sure? This will DELETE all your progress.\n\nConfirmation ${i}/5`)) return;
-  }
-  if (!await uiConfirm('⚠️⚠️⚠️ FINAL CONFIRMATION - This action CANNOT be undone. Delete everything?')) return;
-  saveVault(_vaultEmpty());
-  closeAdmin();
-  _adminUnlocked = false;
-  returnToMainMenu();
-}
-
 // ============================================================
 // VAULT — persistent meta-progression (IUArena.storage, key progress.v1)
 // ============================================================
@@ -3548,11 +3348,22 @@ function _checksum(str) {
 }
 
 // ── IU Arena: vault stored as validated JSON under 'progress.v1' ──
-// Format: {"v":1,"vault":{"emeralds":int,"tokens":int,"weapons":{key:int},"perks":{id:int}}}
-let _vaultCache = null;
+// Format: {"v":1,"seq":int,"vault":{"emeralds":int,"tokens":int,"weapons":{key:int},"perks":{id:int}}}
+// Older Arena saves without "seq" are read as seq 0 (no progress is lost).
+//
+// Stale tabs: every change is stored as a delta (e.g. tokens −4, emeralds +2) and applied on top of
+// the newest checkpoint in storage, never on top of an old copy. If another window already spent
+// the currency, the change is cancelled instead of going below zero. Works with synchronous and
+// Promise-based storage.
+let _vaultCache = null;                 // what the UI shows: stored + pending changes
+let _vaultStored = null;                // last checkpoint read from / written to storage
+let _vaultSeq = -1;                     // its sequence number (-1 = nothing read yet; old saves have 0)
+let _vaultPending = [];                 // deltas not yet committed (only with async storage)
+let _vaultChain = Promise.resolve();
 const _VAULT_MAX = 1e9;
 
 function _vaultEmpty() { return { emeralds: 0, tokens: 0, weapons: {}, perks: {} }; }
+function _vaultClone(v) { return JSON.parse(JSON.stringify(v)); }
 
 function _vaultInt(n, max) {
   return (typeof n === 'number' && Number.isFinite(n)) ? Math.max(0, Math.min(max, Math.floor(n))) : 0;
@@ -3578,27 +3389,121 @@ function _vaultSanitize(raw) {
   return out;
 }
 
-function _vaultParse(str) {
+// Parse a stored checkpoint → {seq, vault} or null
+function _vaultRecord(str) {
   if (typeof str !== 'string' || str.length > 65536) return null;
   try {
     const o = JSON.parse(str);
     if (!o || typeof o !== 'object' || o.v !== 1 || !o.vault || typeof o.vault !== 'object') return null;
-    return _vaultSanitize(o.vault);
+    return { seq: _vaultInt(o.seq, Number.MAX_SAFE_INTEGER), vault: _vaultSanitize(o.vault) };
   } catch (e) { return null; }
+}
+function _vaultParse(str) { const r = _vaultRecord(str); return r ? r.vault : null; }
+
+function _vaultDelta(a, b) {
+  const d = { emeralds: b.emeralds - a.emeralds, tokens: b.tokens - a.tokens, weapons: {}, perks: {} };
+  for (const k of new Set([...Object.keys(a.weapons), ...Object.keys(b.weapons)])) {
+    const n = (b.weapons[k] || 0) - (a.weapons[k] || 0); if (n) d.weapons[k] = n;
+  }
+  for (const k of new Set([...Object.keys(a.perks), ...Object.keys(b.perks)])) {
+    const n = (b.perks[k] || 0) - (a.perks[k] || 0); if (n) d.perks[k] = n;
+  }
+  return d;
+}
+
+// base + delta, or null if the result would be impossible (negative currency, perk above max)
+function _vaultApply(base, d) {
+  const r = _vaultClone(base);
+  r.emeralds += d.emeralds; r.tokens += d.tokens;
+  if (r.emeralds < 0 || r.tokens < 0 || r.emeralds > _VAULT_MAX || r.tokens > _VAULT_MAX) return null;
+  for (const [k, n] of Object.entries(d.weapons)) {
+    r.weapons[k] = (r.weapons[k] || 0) + n;
+    if (r.weapons[k] < 0) return null;
+    if (r.weapons[k] === 0) delete r.weapons[k];
+  }
+  for (const [k, n] of Object.entries(d.perks)) {
+    r.perks[k] = (r.perks[k] || 0) + n;
+    const def = PERK_DEFS.find(p => p.id === k);
+    if (!def || r.perks[k] < 0 || r.perks[k] > def.maxLv) return null;
+    if (r.perks[k] === 0) delete r.perks[k];
+  }
+  return _vaultSanitize(r);
+}
+
+function _vaultAdopt(raw) {
+  const rec = _vaultRecord(raw);
+  if (rec && rec.seq > _vaultSeq) { _vaultStored = rec.vault; _vaultSeq = rec.seq; return true; }
+  return false;
+}
+
+function _vaultRecompute() {
+  let v = _vaultStored || _vaultEmpty();
+  const keep = [];
+  for (const d of _vaultPending) { const n = _vaultApply(v, d); if (n) { v = n; keep.push(d); } }
+  _vaultPending = keep;
+  _vaultCache = v;
+}
+
+function _vaultConflict() {
+  try { showBanner('Progress changed in another window — action cancelled'); } catch (e) {}
+  try {
+    const ms = document.getElementById('meta-shop-overlay');
+    if (ms && ms.style.display && ms.style.display !== 'none') renderMetaShop();
+  } catch (e) {}
+}
+
+function _vaultWrite(vault) {
+  _vaultSeq = Math.max(_vaultSeq, 0) + 1;
+  _vaultStored = vault;
+  _storeWrite(PROGRESS_KEY, JSON.stringify({ v: 1, seq: _vaultSeq, vault }));
+}
+
+// Read storage (sync or Promise) and run fn with the raw value.
+function _vaultWithLatest(fn) {
+  const raw = _storeRead(PROGRESS_KEY);
+  if (raw && typeof raw.then === 'function') {
+    _vaultChain = _vaultChain.then(() => raw).then(fn, () => fn(null)).catch(() => {});
+  } else {
+    fn(raw);
+  }
 }
 
 function saveVault(v) {
-  _vaultCache = _vaultSanitize(v);
-  _storeWrite(PROGRESS_KEY, JSON.stringify({ v: 1, vault: _vaultCache }));
+  if (!_vaultCache) _vaultRecompute();
+  const delta = _vaultDelta(_vaultCache, _vaultSanitize(v));
+  _vaultPending.push(delta);
+  _vaultRecompute();                       // the UI updates at once
+  _vaultWithLatest(raw => {
+    _vaultAdopt(raw);                      // a newer checkpoint from another window wins as the base
+    const i = _vaultPending.indexOf(delta);
+    if (i >= 0) _vaultPending.splice(i, 1);
+    const next = _vaultApply(_vaultStored || _vaultEmpty(), delta);
+    if (next) _vaultWrite(next);
+    else _vaultConflict();
+    _vaultRecompute();
+  });
+}
+
+// Replace the whole vault on purpose (importing a save code)
+function _vaultReplace(v) {
+  const clean = _vaultSanitize(v);
+  _vaultPending = [];
+  _vaultWithLatest(raw => { _vaultAdopt(raw); _vaultWrite(clean); _vaultRecompute(); });
+  _vaultCache = clean;
 }
 
 function loadVault() {
-  if (!_vaultCache) _vaultCache = _vaultEmpty();
-  return JSON.parse(JSON.stringify(_vaultCache));
+  if (_vaultPending.length === 0) {
+    const raw = _storeRead(PROGRESS_KEY);   // pick up saves made in another window
+    if (typeof raw === 'string') _vaultAdopt(raw);
+    else if (raw && typeof raw.catch === 'function') raw.catch(() => {});
+  }
+  _vaultRecompute();
+  return _vaultClone(_vaultCache);
 }
 
 function _vaultSummary() {
-  const v = loadVault();
+  const v = _vaultCache || _vaultEmpty();
   const w = Object.keys(v.weapons).sort().map(k => k + ':' + v.weapons[k]).join(',');
   const p = Object.keys(v.perks).sort().map(k => k + ':' + v.perks[k]).join(',');
   return `e${v.emeralds}|t${v.tokens}|w[${w}]|p[${p}]`;
@@ -3890,7 +3795,7 @@ async function _doImport(text) {
     const clean = _vaultSanitize(v);
     const ok = await uiConfirm('⚠ This will OVERWRITE your current vault.\n\nEmeralds: ' + clean.emeralds + '\nTokens: ' + clean.tokens + '\n\nContinue?');
     if (!ok) return;
-    saveVault(clean);
+    _vaultReplace(clean);
     returnToMainMenu();
     await uiAlert('✅ Save imported successfully!');
   } catch (e) {
@@ -4026,7 +3931,7 @@ function renderMetaShop() {
       <h4>🔄 CONVERT TOKENS → EMERALDS</h4>
       <p style="color:#666;font-size:11px;margin-bottom:10px;">2 tokens = 1 emerald. You have 🏆 ${tokens} tokens.</p>
       <div class="convert-row">
-        <input type="number" id="cv-amount" min="2" step="2" value="2" placeholder="tokens">
+        <input type="text" id="cv-amount" inputmode="numeric" maxlength="9" autocomplete="off" spellcheck="false" value="2" placeholder="tokens" aria-label="Tokens to convert">
         <span style="color:#888;font-size:13px;">🏆 tokens →</span>
         <span id="cv-result" style="color:#50fa7b;font-size:13px;">💎 1 emerald</span>
         <button class="cv-btn" onclick="convertTokens()">CONVERT</button>
@@ -4055,6 +3960,8 @@ function renderMetaShop() {
     // Live update convert preview
     const inp = document.getElementById('cv-amount');
     if (inp) inp.addEventListener('input', () => {
+      const digits = inp.value.replace(/\D/g, '').slice(0, 9);
+      if (digits !== inp.value) inp.value = digits;
       const t = Math.max(0, parseInt(inp.value)||0);
       document.getElementById('cv-result').textContent = `💎 ${Math.floor(t/2)} emerald${Math.floor(t/2)!==1?'s':''}`;
     });
@@ -4178,11 +4085,11 @@ if (!_IU_REC) loop(0);
 const _vaultReady = (async () => {
   let raw = _storeRead(PROGRESS_KEY);
   if (raw && typeof raw.then === 'function') raw = await raw;
-  const parsed = _vaultParse(raw);
-  _vaultCache = parsed || _vaultEmpty();
+  _vaultAdopt(raw);
+  _vaultRecompute();
   const ms = document.getElementById('meta-shop-overlay');
   if (ms && ms.style.display && ms.style.display !== 'none') renderMetaShop();
-})().catch(() => { _vaultCache = _vaultEmpty(); });
+})().catch(() => { _vaultRecompute(); });
 
 // ── Restart in place (instead of reloading the page) ──
 const _menuOriginalHTML = document.getElementById('menu').innerHTML;
@@ -4192,9 +4099,7 @@ function returnToMainMenu() {
   document.getElementById('shop-panel').style.display = 'none';
   const ms = document.getElementById('meta-shop-overlay');
   if (ms) ms.style.display = 'none';
-  const adm = document.getElementById('admin-overlay');
-  if (adm) adm.style.display = 'none';
-  _adminUnlocked = false;
+  
   _lastCrateResult = null;
   _shopTab = 'weapons';
   _msTab = 'crates';
@@ -4354,10 +4259,12 @@ globalThis.IUArenaTest = {
   async save() {
     await _vaultReady;
     saveVault(loadVault());
+    await _vaultChain;
     return _vaultSummary();
   },
   async progress() {
     await _vaultReady;
+    await _vaultChain;
     return _vaultSummary();
   },
 };

@@ -8,6 +8,11 @@
 //   - replaces localStorage with IUArena.storage ('progress.v1'), browser dialogs with in-game dialogs,
 //     location.reload() with an in-place reset, and the save-file download/upload with in-game text boxes
 //   - adds touch controls, IUArenaTest hooks and the IUArenaDemo recording mode
+//   - removes the developer admin panel (PIN, '*' shortcut, reward/invincibility commands) from the player build
+//
+//   node tools/build-arena.mjs                 → arena/ (player build, committed, sent to IU Arena)
+//   node tools/build-arena.mjs --dev           → tools/out/arena-dev/ (keeps the admin panel, for testing only, not committed)
+//   node tools/build-arena.mjs --out <dir>     → player build into another folder (used by the freshness test)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +20,9 @@ import { chromium } from 'playwright-core';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TOOLS, '..');
-const OUT = path.join(ROOT, 'arena');
+const DEV = process.argv.includes('--dev');
+const outArg = process.argv.indexOf('--out');
+const OUT = outArg > 0 ? path.resolve(process.argv[outArg + 1]) : DEV ? path.join(TOOLS, 'out', 'arena-dev') : path.join(ROOT, 'arena');
 const SRC = path.join(TOOLS, 'arena-src');
 
 const read = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
@@ -78,21 +85,35 @@ js = replaceOnce(js, 'const a = new Audio(`.sfx/${file}.mp3`);',
 js = replaceOnce(js, 'function playSfx(key) {\n', 'function playSfx(key) {\n  if (_IU_REC) return;\n', 'playSfx');
 js = replaceRegion(js, 'function saveVault(v) {',
   '// ============================================================\n// SAVE CODE SYSTEM', read(path.join(SRC, 'vault.js')), 'vault storage');
-js = replaceRegion(js, 'function adminDeleteProgress() {', '// ============================================================\n// VAULT', `async function adminDeleteProgress() {
+if (DEV) {
+  js = replaceRegion(js, 'function adminDeleteProgress() {', '// ============================================================\n// VAULT', `async function adminDeleteProgress() {
   // IU Arena: in-game confirmations and an in-place reset
   for (let i = 1; i < 5; i++) {
     if (!await uiConfirm(\`⚠️ Are you sure? This will DELETE all your progress.\\n\\nConfirmation \${i}/5\`)) return;
   }
   if (!await uiConfirm('⚠️⚠️⚠️ FINAL CONFIRMATION - This action CANNOT be undone. Delete everything?')) return;
-  saveVault(_vaultEmpty());
+  _vaultReplace(_vaultEmpty());
   closeAdmin();
   _adminUnlocked = false;
   returnToMainMenu();
 }
 
 `, 'delete progress');
+} else {
+  // Player build: no admin panel, PIN, shortcut or commands that grant rewards or invincibility.
+  js = replaceRegion(js, '// ADMIN PANEL\n', '// ============================================================\n// VAULT', '', 'admin panel code');
+  js = replaceOnce(js, "  // Admin panel\n  if (e.key === '*') { openAdmin(); e.preventDefault(); }\n", '', 'admin shortcut');
+  js = replaceOnce(js, "  if (document.getElementById('admin-overlay').style.display !== 'none') { closeAdmin(); return; }\n", '', 'admin escape');
+}
 js = replaceOnce(js, '// VAULT — persistent meta-progression (localStorage)', '// VAULT — persistent meta-progression (IUArena.storage, key progress.v1)', 'vault comment');
 js = replaceRegion(js, 'function exportSaveCode() {', 'function vaultAddEmeralds(n) {', read(path.join(SRC, 'savecode.js')), 'save codes');
+// Run rewards are granted once per run, even if the end screen is shown again
+js = replaceOnce(js, '  grantRunRewards(won, G.level);\n', '  if (!G._rewardsGranted) { G._rewardsGranted = true; grantRunRewards(won, G.level); }\n', 'reward once');
+// Token → emerald exchange: a short local field with maxlength, autocomplete off, digits only (handler via addEventListener)
+js = replaceOnce(js, '<input type="number" id="cv-amount" min="2" step="2" value="2" placeholder="tokens">',
+  '<input type="text" id="cv-amount" inputmode="numeric" maxlength="9" autocomplete="off" spellcheck="false" value="2" placeholder="tokens" aria-label="Tokens to convert">', 'convert input');
+js = replaceOnce(js, "    if (inp) inp.addEventListener('input', () => {\n",
+  "    if (inp) inp.addEventListener('input', () => {\n      const digits = inp.value.replace(/\\D/g, '').slice(0, 9);\n      if (digits !== inp.value) inp.value = digits;\n", 'convert input filter');
 js = replaceOnce(js, 'onclick="location.reload()">MAIN MENU', 'onclick="returnToMainMenu()">MAIN MENU', 'main menu button');
 js = replaceOnce(js, '// Kick off the render loop so canvas shows even before play\nloop(0);',
   '// Kick off the render loop so canvas shows even before play (not in recording mode)\nif (!_IU_REC) loop(0);', 'loop start');
@@ -100,18 +121,23 @@ js = replaceOnce(js, '// Kick off the render loop so canvas shows even before pl
 js = replaceOnce(js, "name:'Molotov',", "name:'Fire Flask',", 'molotov name');
 js = replaceOnce(js, "name:'Ender Pearl',", "name:'Warp Pearl',", 'pearl name');
 
-const gameJs = read(path.join(SRC, 'prelude.js')) + '\n' + js.trim() + '\n' + read(path.join(SRC, 'postlude.js'));
+const postlude = replaceOnce(read(path.join(SRC, 'postlude.js')), '/*@ADMIN_RESET@*/',
+  DEV ? "const adm = document.getElementById('admin-overlay');\n  if (adm) adm.style.display = 'none';\n  _adminUnlocked = false;" : '', 'admin reset');
+const gameJs = read(path.join(SRC, 'prelude.js')) + '\n' + js.trim() + '\n' + postlude;
 
 const forbidden = [/localStorage/, /sessionStorage/, /indexedDB/, /\blocation\./, /\balert\(/, /\bconfirm\(/, /\bprompt\(/,
   /navigator\./, /new Audio\(/, /\.svg\b/, /createObjectURL/, /FileReader/, /\bfetch\(/, /XMLHttpRequest/, /WebSocket/,
   /\beval\(/, /new Function/, /Worker\(/, /window\.open/, /\bimport\s*\(/, /^\s*import\s/m, /https?:\/\//, /document\.cookie/];
+if (!DEV) forbidden.push(/admin/i, /ADMIN_PIN/, /124578/, /openAdmin/, /invincib\w*\s*\(/i);
 for (const re of forbidden) { const m = gameJs.match(re); if (m) fail("forbidden pattern left in game.js: " + re + " near: " + gameJs.slice(Math.max(0, m.index - 80), m.index + 40)); }
 
 // ── 4. Patch the HTML body ──────────────────────────────────
 body = replaceOnce(body, '<button class="menu-btn green" onclick="startGame()">▶ PLAY</button>',
   '<button class="menu-btn green" data-iu-start onclick="startGame()">▶ PLAY</button>', 'start button');
 body = replaceOnce(body, '<div style="position:absolute; bottom:30px;', '<div id="save-code-bar" style="position:absolute; bottom:30px;', 'save bar');
-body = replaceOnce(body, '<input id="admin-pin-input" type="password"', '<input id="admin-pin-input" type="text" inputmode="numeric"', 'pin input');
+if (DEV) body = replaceOnce(body, '<input id="admin-pin-input" type="password"', '<input id="admin-pin-input" type="text" inputmode="numeric"', 'pin input');
+else body = replaceRegion(body, '<!-- Admin Panel -->', '<!-- Meta-Shop Overlay -->', '', 'admin panel html');
+if (!DEV && /admin|<input/i.test(body)) fail('admin panel or <input> left in player HTML');
 if (/<iframe|<form|<a\s|https?:\/\//i.test(body)) fail('iframe/form/link/URL in body');
 
 head = head.replace(/<link[^>]*rel="(icon|shortcut icon|apple-touch-icon|manifest|preconnect|dns-prefetch)"[^>]*>\s*/gi, '');
@@ -157,7 +183,12 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'assets', 'img'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'assets', 'sfx'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), outHtml);
-fs.writeFileSync(path.join(OUT, 'style.css'), styleM[1].trim() + '\n' + read(path.join(SRC, 'arena.css')));
+let css = styleM[1].trim() + '\n' + read(path.join(SRC, 'arena.css'));
+if (!DEV) {
+  css = css.replace(/(^|\n)[^{}\n]*(#admin|\.admin)[^{}]*\{[^}]*\}/g, '');
+  if (/admin/i.test(css)) fail('admin CSS left in player build');
+}
+fs.writeFileSync(path.join(OUT, 'style.css'), css);
 fs.writeFileSync(path.join(OUT, 'game.js'), gameJs);
 for (const s of sounds) fs.copyFileSync(s.src, path.join(OUT, 'assets', 'sfx', s.out));
 
@@ -181,4 +212,4 @@ try {
   }
 } finally { await browser.close(); }
 
-console.log(`arena/ built: ${sprites.length} sprites, ${sounds.length} sounds`);
+console.log(`${path.relative(ROOT, OUT) || OUT} built (${DEV ? 'dev build with admin panel' : 'player build'}): ${sprites.length} sprites, ${sounds.length} sounds`);

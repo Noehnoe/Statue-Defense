@@ -3,7 +3,7 @@
 // Writes an offline single-file copy and screenshots to tools/out/ (ignored by git).
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -82,6 +82,12 @@ await test('static: files, paths, case, formats, sizes, forbidden APIs', async (
     /\btop\./, /\bparent\./, /window\.top/, /requestFullscreen/, /serviceWorker/, /manifest/, /rel="icon"/, /preconnect/];
   for (const re of bad) assert(!re.test(text), `forbidden pattern ${re}`);
   assert(!/\b(new Audio\(|\.src\s*=)/.test(js), 'assets loaded dynamically from JS');
+  // IU finding: player build without admin panel/PIN/reward commands; inputs limited, no inline input handlers
+  assert(!/admin|ADMIN_PIN|124578|openAdmin/i.test(text), 'admin panel left in player build');
+  assert(!/<input/i.test(html), '<input> in index.html');
+  const inputs = [...js.matchAll(/<input[^>]*>/g)].map(m => m[0]);
+  assert(inputs.length === 1 && /id="cv-amount"/.test(inputs[0]), 'unexpected inputs: ' + inputs.join(' '));
+  for (const i of inputs) assert(/maxlength="\d+"/.test(i) && /autocomplete="off"/.test(i) && !/\son\w+=/.test(i), 'input limits/handlers: ' + i);
 });
 
 // ── 2. Offline single-file copy with inlined assets ──
@@ -104,7 +110,7 @@ await test('inline: build offline single-file copy', async () => {
 
 const browser = await chromium.launch();
 
-// ── 3. IU launch check (verbatim logic from the IU instructions) ──
+// ── 3. IU launch check (verbatim from the IU instructions) ──
 async function checkLaunch(browser, html, touch) {
   const viewport = touch ? {width:390,height:844} : {width:1280,height:720}
   const ctx = await browser.newContext({viewport, hasTouch:touch, isMobile:touch, offline:true, serviceWorkers:'block'})
@@ -114,7 +120,7 @@ async function checkLaunch(browser, html, touch) {
     page.on('pageerror', e => issues.push(e.name))
     page.on('dialog', d => { issues.push('dialog'); d.dismiss().catch(()=>{}) })
     await ctx.route('**/*', route => { issues.push('external'); return route.abort() })
-    await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh"></iframe>')
+    await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts allow-pointer-lock" style="border:0;width:100vw;height:100vh"></iframe>')
     const [f] = await Promise.all([
       page.waitForEvent('framenavigated', {predicate: frame => frame.url()==='about:srcdoc'}),
       page.locator('iframe').evaluate((f, code) => { f.srcdoc = code }, html)
@@ -141,7 +147,28 @@ async function checkLaunch(browser, html, touch) {
 await test('IU checkLaunch desktop 1280×720', () => checkLaunch(browser, INLINE, false), 30000);
 await test('IU checkLaunch touch 390×844', () => checkLaunch(browser, INLINE, true), 30000);
 
-// Shared harness: the game in a sandboxed srcdoc iframe, offline, errors collected.
+// ── Mock of the platform API for tests: storage scoped per player, like IU ──
+// store: { [playerId]: { key: value } } — passed in, dumped out (so a "fresh window" or "another device" can resume)
+const mockIU = (store, playerId, async) => `
+  (function(){
+    const all = ${JSON.stringify(store || {})};
+    const mine = new Map(Object.entries(all[${JSON.stringify(playerId)}] || {}));
+    let rev = 0; const handlers = {};
+    globalThis.__iuWrites = [];
+    globalThis.IUArena = {
+      gameId: 'test-game', playerId: ${JSON.stringify(playerId)},
+      storage: {
+        getItem(k) { const v = mine.has(k) ? mine.get(k) : null; return ${async ? 'new Promise(r => setTimeout(() => r(v), 5))' : 'v'}; },
+        setItem(k, v) { mine.set(k, String(v)); globalThis.__iuWrites.push([k, String(v)]); rev++;
+          setTimeout(() => (handlers.saved || []).forEach(h => h({ rev })), 0); ${async ? 'return Promise.resolve();' : ''} },
+      },
+      on(ev, h) { (handlers[ev] = handlers[ev] || []).push(h); },
+      join() { throw new Error('solo game must not join rooms'); }, send() { throw new Error('no send'); },
+    };
+    globalThis.__iuDump = () => ({ ...all, [${JSON.stringify(playerId)}]: Object.fromEntries(mine) });
+  })();`;
+
+// Shared harness: the exact build in a sandboxed srcdoc iframe, offline, errors collected.
 async function openGame(html, { touch = false, prelude = '' } = {}) {
   const viewport = touch ? { width: 390, height: 844 } : { width: 1280, height: 720 };
   const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, offline: true, serviceWorkers: 'block' });
@@ -151,282 +178,247 @@ async function openGame(html, { touch = false, prelude = '' } = {}) {
   page.on('console', m => { if (m.type() === 'error') issues.push('console: ' + m.text()); });
   page.on('dialog', d => { issues.push('dialog'); d.dismiss().catch(() => {}); });
   await ctx.route('**/*', route => { issues.push('external: ' + route.request().url()); return route.abort(); });
-  await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh"></iframe>');
+  await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0"><iframe sandbox="allow-scripts allow-pointer-lock" style="border:0;width:100vw;height:100vh"></iframe>');
   const code = prelude ? html.replace('<head>', '<head>\n<script>' + prelude + '</script>') : html;
   const [f] = await Promise.all([
     page.waitForEvent('framenavigated', { predicate: fr => fr.url() === 'about:srcdoc' }),
     page.locator('iframe').evaluate((el, c) => { el.srcdoc = c; }, code),
   ]);
   await f.waitForLoadState();
-  return { ctx, page, f, issues, viewport };
+  return { ctx, page, f, issues, viewport, touch };
 }
 const st = f => f.evaluate(() => globalThis.IUArenaTest.state());
-async function clickIn(page, f, selector) {
-  await f.locator(selector).first().scrollIntoViewIfNeeded();
-  const b = await f.locator(selector).first().boundingBox();
+const prog = f => f.evaluate(() => globalThis.IUArenaTest.progress());
+async function press(g, selector) {          // g = { page, f, touch }
+  const loc = g.f.locator(selector).first();
+  if (g.unreachable) {                       // original only: report controls the player cannot reach
+    const vw = g.page.viewportSize().width, b0 = await loc.boundingBox();
+    if (b0 && (b0.x < 0 || b0.x + b0.width > vw)) {
+      g.unreachable.add(selector);
+      await loc.evaluate(e => e.click());
+      return;
+    }
+  }
+  await loc.scrollIntoViewIfNeeded();
+  const b = await loc.boundingBox();
   assert(b, 'not visible: ' + selector);
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-}
-async function tapIn(page, f, selector) {
-  await f.locator(selector).first().scrollIntoViewIfNeeded();
-  const b = await f.locator(selector).first().boundingBox();
-  assert(b, 'not visible: ' + selector);
-  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  if (g.touch) await g.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  else await g.page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
 }
 const noWidthOverflow = f => f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 5);
+const waitFor = async (fn, ms, what) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { const v = await fn(); if (v) return v; await sleep(250); }
+  throw new Error('timed out waiting for ' + what);
+};
 
-// ── 4. Real play sequence, desktop ──
-await test('play desktop: start, move, fight, shop, game over, main menu, replay', async () => {
-  const { ctx, page, f, issues } = await openGame(INLINE);
-  try {
-    assert((await st(f)) === 'menu', 'not on menu at start');
-    const snd = await f.evaluate(() => ['swordSwing', 'swordHit', 'itemUpgrade'].map(k => {
-      const a = document.getElementById('sfx-' + k); return a && !a.error && a.readyState >= 1 && a.duration > 0;
-    }));
-    assert(snd.every(Boolean), 'sound not decodable: ' + snd);
-    const imgs = await f.evaluate(() => Object.entries(IMG).filter(([, i]) => !(i.complete && i.naturalWidth)).map(([k]) => k));
-    assert(imgs.length === 0, 'sprites not loaded: ' + imgs);
-    await clickIn(page, f, '[data-iu-start]');
-    await page.keyboard.down('KeyD'); await sleep(400); await page.keyboard.up('KeyD');
-    let s = await st(f);
-    assert(s.startsWith('play|wave1|wave|'), 'not playing: ' + s);
-    const x1 = await f.evaluate(() => G.player.x);
-    assert(x1 > 640 + 40, 'player did not move right: ' + x1);
-    // Fight: hold the mouse on the nearest enemy for a few seconds (real mouse input)
-    const canvasBox = await f.locator('#gameCanvas').boundingBox();
-    const toScreen = (gx, gy) => [canvasBox.x + gx * canvasBox.width / 1280, canvasBox.y + gy * canvasBox.height / 960];
-    let killedAny = false;
-    for (let i = 0; i < 60 && !killedAny; i++) {
-      const target = await f.evaluate(() => {
-        const p = G.player; let best = null, bd = 1e9;
-        for (const e of G.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } }
-        return best && { x: best.x, y: best.y, d: bd };
-      });
-      if (target) {
-        // walk toward it with WASD, attack with the mouse
-        const p = await f.evaluate(() => ({ x: G.player.x, y: G.player.y }));
-        const k = [];
-        if (target.d > 45) {
-          if (target.x > p.x + 10) k.push('KeyD'); if (target.x < p.x - 10) k.push('KeyA');
-          if (target.y > p.y + 10) k.push('KeyS'); if (target.y < p.y - 10) k.push('KeyW');
-        }
-        for (const key of k) await page.keyboard.down(key);
-        const [mx, my] = toScreen(target.x, target.y);
-        await page.mouse.move(mx, my); await page.mouse.down(); await sleep(150); await page.mouse.up();
-        for (const key of k) await page.keyboard.up(key);
-      } else await sleep(150);
-      killedAny = await f.evaluate(() => G.score > 0);
-    }
-    assert(killedAny, 'no enemy defeated with real input');
-    // Shop: walk back to the statue and press F
-    await f.evaluate(() => 0);
-    for (let i = 0; i < 40; i++) {
-      const p = await f.evaluate(() => ({ x: G.player.x, y: G.player.y }));
-      if (Math.hypot(p.x - 640, p.y - 480) < 120) break;
-      const k = [];
-      if (p.x < 630) k.push('KeyD'); if (p.x > 650) k.push('KeyA'); if (p.y < 470) k.push('KeyS'); if (p.y > 490) k.push('KeyW');
-      for (const key of k) await page.keyboard.down(key); await sleep(60); for (const key of k) await page.keyboard.up(key);
-    }
-    await page.keyboard.press('KeyF');
-    s = await st(f);
-    assert(s.startsWith('shop|'), 'shop did not open: ' + s);
-    await page.screenshot({ path: path.join(OUT, 'desktop-shop.png') });
-    await clickIn(page, f, '#close-shop');
-    assert((await st(f)).startsWith('play|'), 'shop did not close');
-    // Game over through the game's own admin panel (PIN entry), then MAIN MENU resets in place
-    await page.keyboard.press('Shift+Digit8');
-    await f.locator('#admin-pin-input').fill('124578');
-    await sleep(100);
-    assert(await f.locator('#admin-panel-content').isVisible(), 'admin panel did not unlock');
-    await clickIn(page, f, 'button[onclick="adminDestroyStatue()"]');
-    await sleep(200);
-    assert(await f.evaluate(() => G.phase) === 'gameover', 'not game over');
-    assert((await st(f)).startsWith('menu|'), 'end screen not shown');
-    await page.screenshot({ path: path.join(OUT, 'desktop-gameover.png') });
-    await clickIn(page, f, 'button[onclick="returnToMainMenu()"]');
-    await sleep(100);
-    assert((await st(f)) === 'menu', 'main menu not restored: ' + await st(f));
-    assert(await f.locator('[data-iu-start]').count() === 1, 'start control missing after reset');
-    await clickIn(page, f, '[data-iu-start]');
-    await page.keyboard.press('ArrowRight');
-    await sleep(300);
-    assert((await st(f)).startsWith('play|wave1|wave|'), 'replay failed');
-    assert(issues.length === 0, issues.join('; '));
-  } finally { await ctx.close(); }
-}, 90000);
+// A real run with normal player controls only (no admin, no test-only shortcuts):
+// open the shop at the statue, buy a Bow, select it, lock into Turret Mode, raise the game speed to 30×,
+// and let the waves play out until the statue falls. Works on the original and on the Arena build.
+async function realRun(g, { arena = true } = {}) {
+  const ui = arena && g.touch;               // the original has no touch buttons; it is driven by keys there
+  if (ui) await press(g, '#tc-shop'); else await g.page.keyboard.press('KeyF');
+  await sleep(150);
+  assert(await g.f.evaluate(() => G.shopOpen), 'shop did not open at the statue');
+  const coins0 = await g.f.evaluate(() => G.coins);
+  await press(g, '#shop-content .shop-item:has-text("Fires arrows at range")');
+  const bought = await g.f.evaluate(() => [G.player.weapons.includes('bow'), G.coins]);
+  assert(bought[0] && bought[1] === coins0 - 80, `bow not bought (coins ${coins0} → ${bought[1]})`);
+  await press(g, '#close-shop');
+  await sleep(250);
+  if (ui) { await press(g, '#tc-wpn'); await press(g, '#tc-turret'); }
+  else { await g.page.keyboard.press('Digit2'); await g.page.keyboard.press('Period'); }
+  const mode = await g.f.evaluate(() => [G.player.turretMode, G.player.turretWeapon]);
+  assert(mode[0] && mode[1] === 'bow', 'turret mode with bow not active: ' + mode);
+  for (let i = 0; i < 11; i++) { if (ui) await press(g, '#tc-speed'); else await g.page.keyboard.press('Tab'); }
+  assert(await g.f.evaluate(() => G.gameSpeed) === 30, 'speed not 30×');
+  await waitFor(() => g.f.evaluate(() => G.phase === 'gameover' || G.phase === 'victory'), 150000, 'the run to end');
+  return g.f.evaluate(() => ({ wave: G.level, phase: G.phase, score: G.score }));
+}
 
-// ── 5. Real play sequence, touch ──
-await test('play touch: start, joystick, attack button, shop button, menus fit 390 px', async () => {
-  const { ctx, page, f, issues } = await openGame(INLINE, { touch: true });
-  try {
-    await page.screenshot({ path: path.join(OUT, 'touch-menu.png') });
-    assert(await noWidthOverflow(f), 'menu wider than screen');
-    await tapIn(page, f, '[data-iu-start]');
-    await sleep(400);
-    assert((await st(f)).startsWith('play|'), 'not playing');
-    assert(await f.locator('#tc-stick').isVisible(), 'touch controls hidden');
-    const sb = await f.locator('#tc-stick').boundingBox();
-    const x0 = await f.evaluate(() => G.player.x);
-    // drag joystick to the right
-    const pd = (type, x, y) => f.locator('#tc-stick').dispatchEvent(type, { pointerId: 7, clientX: x, clientY: y, pointerType: 'touch', isPrimary: true, bubbles: true });
-    await pd('pointerdown', sb.x + sb.width * 0.95, sb.y + sb.height / 2);
-    await sleep(500);
-    await pd('pointerup', sb.x + sb.width * 0.95, sb.y + sb.height / 2);
-    const x1 = await f.evaluate(() => G.player.x);
-    assert(x1 > x0 + 40, `joystick did not move player (${x0} → ${x1})`);
-    // hold ATTACK until something is defeated
-    const ab = f.locator('#tc-atk');
-    await ab.dispatchEvent('pointerdown', { pointerId: 8, pointerType: 'touch', bubbles: true });
-    let ok = false;
-    for (let i = 0; i < 40 && !ok; i++) {
-      // walk toward nearest enemy with the joystick
-      const dir = await f.evaluate(() => {
-        const p = G.player; let best = null, bd = 1e9;
-        for (const e of G.enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } }
-        if (!best || bd < 45) return null; const d = Math.hypot(best.x - p.x, best.y - p.y);
-        return [(best.x - p.x) / d, (best.y - p.y) / d];
-      });
-      if (dir) {
-        await pd('pointerdown', sb.x + sb.width * (0.5 + dir[0] * 0.45), sb.y + sb.height * (0.5 + dir[1] * 0.45));
-        await sleep(200);
-        await pd('pointerup', 0, 0);
-      } else await sleep(200);
-      ok = await f.evaluate(() => G.score > 0);
-    }
-    await ab.dispatchEvent('pointerup', { pointerId: 8, pointerType: 'touch', bubbles: true });
-    assert(ok, 'attack button defeated no enemy');
-    await page.screenshot({ path: path.join(OUT, 'touch-play.png') });
-    // walk to statue and open the shop with the button
-    for (let i = 0; i < 30; i++) {
-      const p = await f.evaluate(() => ({ x: G.player.x, y: G.player.y }));
-      const d = Math.hypot(640 - p.x, 480 - p.y); if (d < 110) break;
-      await pd('pointerdown', sb.x + sb.width * (0.5 + (640 - p.x) / d * 0.45), sb.y + sb.height * (0.5 + (480 - p.y) / d * 0.45));
-      await sleep(80); await pd('pointerup', 0, 0);
-    }
-    await f.locator('#tc-shop').dispatchEvent('pointerdown', { pointerId: 9, pointerType: 'touch', bubbles: true });
-    await sleep(100);
-    assert((await st(f)).startsWith('shop|'), 'shop button did not open shop: ' + await st(f));
-    assert(await noWidthOverflow(f), 'shop wider than screen');
-    await page.screenshot({ path: path.join(OUT, 'touch-shop.png') });
-    await tapIn(page, f, '#close-shop');
-    // Vault shop on the menu after a reset
-    await f.evaluate(() => returnToMainMenu());
-    await tapIn(page, f, 'button[onclick="openMetaShop()"]');
-    await sleep(100);
-    assert(await noWidthOverflow(f), 'vault shop wider than screen');
-    await page.screenshot({ path: path.join(OUT, 'touch-vault.png') });
-    assert(issues.length === 0, issues.join('; '));
-  } finally { await ctx.close(); }
-}, 90000);
+// Exchange tokens → emeralds in the Vault Shop with the real input field and button
+async function exchange(g, amount) {
+  await press(g, 'button.ms-tab:has-text("Token Shop")');
+  const inp = g.f.locator('#cv-amount');
+  await inp.fill('');
+  await inp.pressSequentially(String(amount));
+  assert(await g.f.locator('#cv-result').innerText() === `💎 ${Math.floor(amount / 2)} emerald${Math.floor(amount / 2) !== 1 ? 's' : ''}`, 'preview wrong');
+  await press(g, 'button.cv-btn');
+  await sleep(100);
+}
 
-// ── 6. Personal progress via IUArena.storage (mocked like the platform API) ──
-const mockIU = (initial, async) => `
-  (function(){
-    const data = new Map(Object.entries(${JSON.stringify(initial || {})}));
-    let rev = 0; const handlers = {};
-    globalThis.__iuWrites = [];
-    globalThis.IUArena = {
-      storage: {
-        getItem(k) { const v = data.has(k) ? data.get(k) : null; return ${async ? 'Promise.resolve(v)' : 'v'}; },
-        setItem(k, v) { data.set(k, String(v)); globalThis.__iuWrites.push([k, String(v)]); rev++;
-          setTimeout(() => (handlers.saved || []).forEach(h => h({ rev })), 0); ${async ? 'return Promise.resolve();' : ''} },
-      },
-      on(ev, h) { (handlers[ev] = handlers[ev] || []).push(h); },
-      join() { throw new Error('solo game must not join rooms'); }, send() { throw new Error('no send'); },
-    };
-    globalThis.__iuDump = () => Object.fromEntries(data);
-  })();`;
-
-for (const asyncStore of [false, true]) {
-  await test(`progress: change, save, fresh window restores it (${asyncStore ? 'async' : 'sync'} storage)`, async () => {
-    // Window 1: earn emeralds through the admin panel, buy a crate in the Vault Shop
-    const w1 = await openGame(INLINE, { prelude: mockIU({}, asyncStore) });
-    let dump, prog1;
+// ── 4/5. Real play with normal rewards, shop, exchange and saved progress — desktop and touch ──
+for (const touch of [false, true]) {
+  await test(`real run ${touch ? 'touch 390×844' : 'desktop 1280×720'}: shop, turret mode, normal reward once, exchange, progress in a fresh window`, async () => {
+    const g = await openGame(INLINE, { touch, prelude: mockIU({}, 'player-a', false) });
+    let dump, p1;
     try {
-      const p0 = await w1.f.evaluate(() => IUArenaTest.progress());
-      assert(p0 === 'e0|t0|w[]|p[]', 'fresh vault not empty: ' + p0);
-      // The admin panel opens during a run ('*'); emeralds go to the vault, then the run ends
-      await clickIn(w1.page, w1.f, '[data-iu-start]');
-      await w1.page.keyboard.press('Shift+Digit8');
-      await w1.f.locator('#admin-pin-input').fill('124578');
-      await w1.f.locator('#adm-emeralds').fill('60');
-      await clickIn(w1.page, w1.f, 'button[onclick="adminAddEmeralds()"]');
-      await clickIn(w1.page, w1.f, 'button[onclick="adminDestroyStatue()"]');
-      await sleep(100);
-      // End screen → Vault Shop → open a Standard Crate
-      await clickIn(w1.page, w1.f, '#menu button[onclick="openMetaShop()"]');
-      await sleep(100);
-      await clickIn(w1.page, w1.f, `button[onclick="buyCrate('standard')"]`);
-      await sleep(100);
-      prog1 = await w1.f.evaluate(() => IUArenaTest.progress());
-      assert(/^e50\|t0\|w\[\w+:1\]\|p\[\]$/.test(prog1), 'crate purchase not in progress: ' + prog1);
-      const saved = await w1.f.evaluate(() => IUArenaTest.save());
-      assert(saved === prog1, 'save() result differs');
+      assert((await st(g.f)) === 'menu', 'not on menu');
+      const snd = await g.f.evaluate(() => ['swordSwing', 'swordHit', 'itemUpgrade'].map(k => {
+        const a = document.getElementById('sfx-' + k); return a && !a.error && a.readyState >= 1 && a.duration > 0; }));
+      assert(snd.every(Boolean), 'sound not decodable: ' + snd);
+      assert(await g.f.evaluate(() => !document.querySelector('#admin-overlay,[id^="adm-"]') && typeof openAdmin === 'undefined'), 'admin panel present in player build');
+      await press(g, '[data-iu-start]');
+      await sleep(300);
+      // '*' must do nothing in the player build
+      await g.page.keyboard.press('Shift+Digit8');
+      assert(await g.f.evaluate(() => document.querySelectorAll('input').length) === 0, 'an input appeared after *');
+      if (touch) assert(await g.f.locator('#tc-stick').isVisible(), 'touch controls hidden');
+      const run = await realRun(g, { arena: true });
+      assert(run.phase === 'gameover', 'run did not end in game over: ' + JSON.stringify(run));
+      assert(run.wave >= 5, `run ended at wave ${run.wave}; tokens need wave 5`);
+      await g.page.screenshot({ path: path.join(OUT, `run-${touch ? 'touch' : 'desktop'}-gameover.png`) });
+      const afterRun = await prog(g.f);
+      assert(afterRun === `e0|t${run.wave}|w[]|p[]`, `normal reward wrong: ${afterRun} after wave ${run.wave}`);
+      assert(await g.f.evaluate(() => document.getElementById('menu').innerText.includes(`+${G.level} Tokens earned!`)), 'end screen reward text missing');
+      // the reward is not granted again: end screen shown again, main menu, play again, vault shop
+      await g.f.evaluate(() => showEndScreen(false));
+      assert(await prog(g.f) === afterRun, 'reward granted twice for one run');
+      await press(g, 'button[onclick="returnToMainMenu()"]');
+      assert((await st(g.f)) === 'menu' && await prog(g.f) === afterRun, 'main menu changed progress');
+      await press(g, 'button[onclick="openMetaShop()"]');
+      assert(await noWidthOverflow(g.f), 'vault shop wider than the screen');
+      const amount = run.wave % 2 ? run.wave - 1 : run.wave;
+      await exchange(g, amount);
+      p1 = await prog(g.f);
+      assert(p1 === `e${amount / 2}|t${run.wave - amount}|w[]|p[]`, 'exchange result wrong: ' + p1);
+      // input limits: letters are dropped, maxlength 9
+      const inp = g.f.locator('#cv-amount');
+      await inp.fill(''); await inp.pressSequentially('12ab3456789012');
+      assert(await inp.inputValue() === '123456789', 'convert field accepts letters or too many digits: ' + await inp.inputValue());
+      assert(await inp.getAttribute('autocomplete') === 'off' && await inp.getAttribute('maxlength') === '9', 'convert field attributes');
+      await g.page.screenshot({ path: path.join(OUT, `run-${touch ? 'touch' : 'desktop'}-exchange.png`) });
+      assert(await g.f.evaluate(() => IUArenaTest.save()) === p1, 'save() differs');
       await sleep(50);
-      assert(await w1.f.evaluate(() => _iuSavedRev) > 0, 'saved event not received');
-      dump = await w1.f.evaluate(() => __iuDump());
-      const keys = Object.keys(dump);
-      assert(keys.length === 1 && keys[0] === 'progress.v1', 'unexpected keys: ' + keys);
-      assert(dump['progress.v1'].length < 512 * 1024, 'checkpoint too large');
-      assert(w1.issues.length === 0, w1.issues.join('; '));
-    } finally { await w1.ctx.close(); }
-    // Window 2: fresh, before any input
-    const w2 = await openGame(INLINE, { prelude: mockIU(dump, asyncStore) });
+      assert(await g.f.evaluate(() => _iuSavedRev) > 0, 'saved event not received');
+      dump = await g.f.evaluate(() => __iuDump());
+      assert(Object.keys(dump['player-a']).join() === 'progress.v1', 'unexpected storage keys');
+      assert(g.issues.length === 0, g.issues.join('; '));
+    } finally { await g.ctx.close(); }
+    // Fresh window ("another device") for the same player, before any input
+    const g2 = await openGame(INLINE, { touch: !touch, prelude: mockIU(dump, 'player-a', false) });
     try {
-      const prog2 = await w2.f.evaluate(() => IUArenaTest.progress());
-      assert(prog2 === prog1, `fresh window progress ${prog2} != ${prog1}`);
-      assert(await w2.f.evaluate(() => __iuWrites.length) === 0, 'fresh window wrote before input');
-      assert(w2.issues.length === 0, w2.issues.join('; '));
-    } finally { await w2.ctx.close(); }
+      assert(await prog(g2.f) === p1, `fresh window: ${await prog(g2.f)} != ${p1}`);
+      assert(await g2.f.evaluate(() => __iuWrites.length) === 0, 'fresh window wrote before input');
+      assert(g2.issues.length === 0, g2.issues.join('; '));
+    } finally { await g2.ctx.close(); }
+    // Second account sees only its own progress
+    const g3 = await openGame(INLINE, { prelude: mockIU(dump, 'player-b', false) });
+    try {
+      assert(await prog(g3.f) === 'e0|t0|w[]|p[]', 'second player sees other progress: ' + await prog(g3.f));
+    } finally { await g3.ctx.close(); }
+  }, 240000);
+}
+
+// ── 6. Saves: stale tabs, updates, validation, no IUArena, save codes ──
+// Two tabs of the same player share one storage (same-origin frames with a shared store in the parent page).
+async function twoTabs(asyncStore, initial) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, offline: true, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const issues = [];
+  page.on('pageerror', e => issues.push('pageerror: ' + e.message));
+  page.on('dialog', d => { issues.push('dialog'); d.dismiss().catch(() => {}); });
+  await ctx.route('**/*', r => { issues.push('external'); return r.abort(); });
+  await page.setContent(`<body style="margin:0;display:flex"><script>window.__shared = new Map(${JSON.stringify(Object.entries(initial))});</script>
+    <iframe name="a" style="border:0;width:50vw;height:100vh"></iframe><iframe name="b" style="border:0;width:50vw;height:100vh"></iframe>`);
+  const mock = `globalThis.IUArena = { playerId: 'p1', gameId: 'g', on() {}, storage: {
+      getItem(k) { const v = parent.__shared.has(k) ? parent.__shared.get(k) : null; return ${asyncStore ? 'new Promise(r => setTimeout(() => r(v), 30))' : 'v'}; },
+      setItem(k, v) { ${asyncStore ? 'return new Promise(r => setTimeout(() => { parent.__shared.set(k, String(v)); r(); }, 30));' : 'parent.__shared.set(k, String(v));'} } } };`;
+  const html = INLINE.replace('<head>', '<head>\n<script>' + mock + '</script>');
+  for (const name of ['a', 'b']) await page.locator(`iframe[name="${name}"]`).evaluate((el, c) => { el.srcdoc = c; }, html);
+  await sleep(500);
+  const tab = name => page.frame({ name });
+  const stored = () => page.evaluate(() => JSON.parse(window.__shared.get('progress.v1')));
+  return { ctx, page, issues, A: { page, f: tab('a'), touch: false }, B: { page, f: tab('b'), touch: false }, stored };
+}
+for (const asyncStore of [false, true]) {
+  await test(`saves: a stale tab cannot overwrite a newer save (${asyncStore ? 'async' : 'sync'} storage)`, async () => {
+    const t = await twoTabs(asyncStore, { 'progress.v1': JSON.stringify({ v: 1, seq: 3, vault: { emeralds: 0, tokens: 10, weapons: {}, perks: {} } }) });
+    try {
+      for (const g of [t.A, t.B]) { await g.f.evaluate(() => IUArenaTest.progress()); await press(g, 'button[onclick="openMetaShop()"]'); }
+      await press(t.A, 'button.ms-tab:has-text("Token Shop")');     // tab A shows 10 tokens, then goes stale
+      await exchange(t.B, 4); await sleep(150);                       // tab B: 10 → e2 t6
+      let s = await t.stored();
+      assert(s.vault.tokens === 6 && s.vault.emeralds === 2 && s.seq === 4, 'B save wrong: ' + JSON.stringify(s));
+      // stale tab A tries to spend 8 tokens (it still believed it had 10): must not overwrite or go negative
+      await t.A.f.locator('#cv-amount').fill('8');
+      await press(t.A, 'button.cv-btn'); await sleep(200);
+      s = await t.stored();
+      assert(s.vault.tokens === 6 && s.vault.emeralds === 2, 'stale tab overwrote newer save: ' + JSON.stringify(s));
+      // stale tab A spends 2 tokens: applied on top of the newest save
+      await t.A.f.locator('#cv-amount').fill('2');
+      await press(t.A, 'button.cv-btn'); await sleep(200);
+      s = await t.stored();
+      assert(s.vault.tokens === 4 && s.vault.emeralds === 3 && s.seq === 5, 'merge wrong: ' + JSON.stringify(s));
+      assert(await t.A.f.evaluate(() => IUArenaTest.progress()) === 'e3|t4|w[]|p[]', 'tab A display wrong');
+      assert(t.issues.length === 0, t.issues.join('; '));
+    } finally { await t.ctx.close(); }
   });
 }
 
-await test('progress: corrupt or out-of-range checkpoint is validated', async () => {
+await test('saves: an Arena save from the previous release (no seq) resumes after the update', async () => {
+  const old = JSON.stringify({ v: 1, vault: { emeralds: 12, tokens: 30, weapons: { sunlance: 1 }, perks: { startHp: 2 } } });
+  const g = await openGame(INLINE, { prelude: mockIU({ me: { 'progress.v1': old } }, 'me', false) });
+  try {
+    assert(await prog(g.f) === 'e12|t30|w[sunlance:1]|p[startHp:2]', 'old save not loaded: ' + await prog(g.f));
+    await g.f.evaluate(() => IUArenaTest.save());
+    const rec = JSON.parse((await g.f.evaluate(() => __iuDump())).me['progress.v1']);
+    assert(rec.v === 1 && rec.seq === 1 && rec.vault.tokens === 30, 'migrated save wrong: ' + JSON.stringify(rec));
+    assert(g.issues.length === 0, g.issues.join('; '));
+  } finally { await g.ctx.close(); }
+});
+
+await test('saves: corrupt or out-of-range checkpoint is validated', async () => {
   const cases = [
     ['not json', 'e0|t0|w[]|p[]'],
     [JSON.stringify({ v: 2, vault: { emeralds: 5 } }), 'e0|t0|w[]|p[]'],
-    [JSON.stringify({ v: 1, vault: { emeralds: -5, tokens: 1e20, weapons: { nope: 3, sunlance: 2.7 }, perks: { startHp: 99, bad: 1 } } }),
+    [JSON.stringify({ v: 1, seq: -4, vault: { emeralds: -5, tokens: 1e20, weapons: { nope: 3, sunlance: 2.7 }, perks: { startHp: 99, bad: 1 } } }),
       'e0|t1000000000|w[sunlance:2]|p[startHp:10]'],
   ];
   for (const [raw, expect] of cases) {
-    const w = await openGame(INLINE, { prelude: mockIU({ 'progress.v1': raw }, false) });
+    const g = await openGame(INLINE, { prelude: mockIU({ me: { 'progress.v1': raw } }, 'me', false) });
     try {
-      const p = await w.f.evaluate(() => IUArenaTest.progress());
-      assert(p === expect, `for ${raw.slice(0, 40)}: ${p} != ${expect}`);
-      assert(w.issues.length === 0, w.issues.join('; '));
-    } finally { await w.ctx.close(); }
+      assert(await prog(g.f) === expect, `for ${raw.slice(0, 40)}: ${await prog(g.f)} != ${expect}`);
+      assert(g.issues.length === 0, g.issues.join('; '));
+    } finally { await g.ctx.close(); }
   }
 });
 
-await test('progress: without IUArena (GitHub Pages / preview) runs on temporary memory', async () => {
-  const w = await openGame(INLINE);
+await test('saves: without IUArena (GitHub Pages / preview) the game runs on temporary memory', async () => {
+  const g = await openGame(INLINE);
   try {
-    assert(await w.f.evaluate(() => typeof globalThis.IUArena) === 'undefined', 'IUArena unexpectedly present');
-    assert(await w.f.evaluate(() => IUArenaTest.progress()) === 'e0|t0|w[]|p[]', 'progress not empty');
-    assert(await w.f.evaluate(() => IUArenaTest.save()) === 'e0|t0|w[]|p[]', 'save failed');
-    assert(await w.f.evaluate(() => typeof globalThis.IUArenaDemo) === 'undefined', 'demo registered without flag');
-    assert(w.issues.length === 0, w.issues.join('; '));
-  } finally { await w.ctx.close(); }
+    assert(await g.f.evaluate(() => typeof globalThis.IUArena) === 'undefined', 'IUArena unexpectedly present');
+    assert(await prog(g.f) === 'e0|t0|w[]|p[]', 'progress not empty');
+    assert(await g.f.evaluate(() => IUArenaTest.save()) === 'e0|t0|w[]|p[]', 'save failed');
+    assert(await g.f.evaluate(() => typeof globalThis.IUArenaDemo) === 'undefined', 'demo registered without flag');
+    assert(g.issues.length === 0, g.issues.join('; '));
+  } finally { await g.ctx.close(); }
 });
 
-await test('save codes: export and import through in-game dialogs', async () => {
-  const w = await openGame(INLINE, { prelude: mockIU({ 'progress.v1': JSON.stringify({ v: 1, vault: { emeralds: 33, tokens: 7, weapons: { voidblade: 1 }, perks: {} } }) }, false) });
-  try {
-    await clickIn(w.page, w.f, 'button[onclick="exportSaveCode()"]');
-    const code = await w.f.locator('.iu-dialog-text').inputValue();
-    assert(code.length > 50, 'no save code shown');
-    await clickIn(w.page, w.f, '.iu-dialog button:has-text("CLOSE")');
-    await w.f.evaluate(() => saveVault(_vaultEmpty()));
-    await clickIn(w.page, w.f, 'button[onclick="importSaveCode()"]');
-    await w.f.locator('.iu-dialog-text').fill(code);
-    await clickIn(w.page, w.f, '.iu-dialog button:has-text("IMPORT")');
-    await clickIn(w.page, w.f, '.iu-dialog button:has-text("YES")');
-    await clickIn(w.page, w.f, '.iu-dialog button:has-text("OK")');
-    const p = await w.f.evaluate(() => IUArenaTest.progress());
-    assert(p === 'e33|t7|w[voidblade:1]|p[]', 'import did not restore: ' + p);
-    assert(w.issues.length === 0, w.issues.join('; '));
-  } finally { await w.ctx.close(); }
-});
+for (const touch of [false, true]) {
+  await test(`save codes ${touch ? 'touch' : 'desktop'}: long code shown, copied and pasted in-game (no form, no download)`, async () => {
+    const g = await openGame(INLINE, { touch, prelude: mockIU({ me: { 'progress.v1': JSON.stringify({ v: 1, vault: { emeralds: 33, tokens: 7, weapons: { voidblade: 1 }, perks: {} } }) } }, 'me', false) });
+    try {
+      await press(g, 'button[onclick="exportSaveCode()"]');
+      const area = g.f.locator('.iu-dialog-text');
+      const code = await area.inputValue();
+      assert(code.length > 200, 'no long save code shown');
+      assert(await area.getAttribute('autocomplete') === 'off' && Number(await area.getAttribute('maxlength')) >= code.length, 'textarea limits');
+      assert(await g.f.evaluate(() => document.querySelectorAll('form').length) === 0, 'form present');
+      await press(g, '.iu-dialog button:has-text("SELECT ALL")');
+      assert(await g.f.evaluate(() => { const a = document.querySelector('.iu-dialog-text'); return a.selectionEnd - a.selectionStart; }) === code.length, 'select all did not select the code');
+      await press(g, '.iu-dialog button:has-text("CLOSE")');
+      await g.f.evaluate(() => _vaultReplace(_vaultEmpty()));
+      await press(g, 'button[onclick="importSaveCode()"]');
+      await g.f.locator('.iu-dialog-text').fill(code);        // paste
+      await press(g, '.iu-dialog button:has-text("IMPORT")');
+      await press(g, '.iu-dialog button:has-text("YES")');
+      await press(g, '.iu-dialog button:has-text("OK")');
+      assert(await prog(g.f) === 'e33|t7|w[voidblade:1]|p[]', 'import did not restore: ' + await prog(g.f));
+      assert(g.issues.length === 0, g.issues.join('; '));
+    } finally { await g.ctx.close(); }
+  });
+}
+
 
 // ── 7. Recording mode ──
 const EFFECTS = new Set(['engine', 'pass', 'boost', 'switch', 'ring', 'jump', 'hit', 'finish', 'skid', 'lift', 'block', 'bridge', 'blade']);
@@ -550,6 +542,164 @@ await test('arena/ served as separate files: every asset loads by relative path'
     assert(missing.length === 0, 'never requested: ' + missing.join(', '));
     assert(issues.length === 0, issues.join('; '));
   } finally { await ctx.close(); }
+});
+
+// ── 9. Parity: the original (GitHub Pages) and the exact Arena build, scene by scene ──
+// checkParity is the IU function, with one renderer check added for this engine: the game draws
+// with Canvas 2D, so CanvasRenderingContext2D contexts are observed the same way as WebGL ones.
+async function checkParity(original, arena) {
+  async function inspect(page) {
+    const controls = await page.evaluate(() => Array.from(
+      document.querySelectorAll('button,select,[role="button"]')
+    ).filter(e => e.checkVisibility({visibilityProperty:true,opacityProperty:true}))
+      .map(e => (e.id || e.getAttribute('aria-label') || e.innerText.trim()) +
+        (e.options ? '/' + e.options.length : '') + (e.disabled ? '/disabled' : '')));
+    // Observe live contexts without calling getContext() or changing the game.
+    const cdp = await page.context().newCDPSession(page);
+    const gl = [];
+    try {
+      for (const type of ['WebGLRenderingContext','WebGL2RenderingContext','CanvasRenderingContext2D']) {
+        const {result} = await cdp.send('Runtime.evaluate',{expression:'window.'+type+'?.prototype'});
+        if (!result.objectId) continue;
+        const {objects} = await cdp.send('Runtime.queryObjects',{prototypeObjectId:result.objectId});
+        const list = await cdp.send('Runtime.callFunctionOn',{
+          objectId:objects.objectId,returnByValue:true,
+          functionDeclaration:'function(){return this.filter(g => !g.isContextLost() && g.canvas?.isConnected && g.canvas.checkVisibility({visibilityProperty:true,opacityProperty:true})).map(g => g.canvas.id || "canvas")}'
+        });
+        if (list.exceptionDetails) throw Error('Cannot inspect WebGL');
+        gl.push(...list.result.value.map(id => type + '/' + id));
+      }
+    } finally { await cdp.detach(); }
+    return [...gl,...controls];
+  }
+  const expected = await inspect(original), actual = await inspect(arena);
+  if (!expected.length) throw Error('Add checks for this scene');
+  const missing = expected.filter(key => {
+    const i = actual.indexOf(key);
+    if (i < 0) return true;
+    actual.splice(i,1);
+    return false;
+  });
+  if (missing.length) throw Error('Compare with original: ' + missing.join(', '));
+}
+
+// Serve a folder of the repository as a local site (no network)
+async function servedPage(viewport, touch, host, base) {
+  const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); const issues = [];
+  page.on('pageerror', e => issues.push('pageerror: ' + e.message));
+  page.on('dialog', d => { issues.push('dialog'); d.dismiss().catch(() => {}); });
+  await ctx.route('**/*', async route => {
+    const u = new URL(route.request().url());
+    if (u.host !== host) { issues.push('external ' + u.href); return route.abort(); }
+    const file = path.join(base, decodeURIComponent(u.pathname.slice(1)) || 'index.html');
+    if (!fs.existsSync(file)) { issues.push('404 ' + u.pathname); return route.fulfill({ status: 404, body: '' }); }
+    const ext = file.split('.').pop();
+    return route.fulfill({ status: 200, body: fs.readFileSync(file),
+      contentType: { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', ...MIME }[ext] || 'application/octet-stream' });
+  });
+  await page.goto(`http://${host}/index.html`);
+  await page.waitForFunction(() => Object.values(IMG).every(i => i.complete && i.naturalWidth > 0), null, { timeout: 5000 });
+  return { ctx, page, f: page, issues, touch };
+}
+
+// How much of the game canvas is drawn (read only, no game change)
+const canvasInk = p => p.evaluate(() => {
+  const c = document.getElementById('gameCanvas');
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let ink = 0; for (let i = 0; i < d.length; i += 4 * 53) if (d[i + 3] > 0 && (d[i] + d[i + 1] + d[i + 2]) > 60) ink++;
+  return { w: c.width, h: c.height, ink: ink / (d.length / (4 * 53)) };
+});
+
+for (const touch of [false, true]) {
+  const viewport = touch ? { width: 390, height: 844 } : { width: 1280, height: 720 };
+  const tag = touch ? '390' : '1280';
+  await test(`parity ${tag}: original vs Arena in every scene and mode (paired screenshots)`, async () => {
+    fs.mkdirSync(path.join(OUT, 'parity'), { recursive: true });
+    const O = await servedPage(viewport, touch, 'original.local', ROOT);
+    O.unreachable = new Set();
+    const A = await servedPage(viewport, touch, 'arena.local', ARENA);
+    const both = async fn => { await fn(O, false); await fn(A, true); await sleep(120); };
+    const scenes = [];
+    const scene = async name => {
+      for (const [g, who] of [[O, 'original'], [A, 'arena']]) await g.page.screenshot({ path: path.join(OUT, 'parity', `${tag}-${String(scenes.length).padStart(2, '0')}-${name}-${who}.png`) });
+      await checkParity(O.page, A.page);
+      scenes.push(name);
+    };
+    const keyOrTap = (sel, key) => async (g, arena) => {
+      if (arena && g.touch && sel) await press(g, sel); else await g.page.keyboard.press(key);
+    };
+    try {
+      await scene('menu');
+      await both(g => press(g, '#menu button:has-text("CONTROLS")')); await scene('controls');
+      await both(g => press(g, '#menu button:has-text("CONTROLS")'));
+      await both(g => press(g, 'button[onclick="openMetaShop()"]')); await scene('vault-crates');
+      for (const t of ['Token Shop', 'My Vault', 'Crates']) { await both(g => press(g, `button.ms-tab:has-text("${t}")`)); await scene('vault-' + t.toLowerCase().replace(' ', '-')); }
+      await both(g => press(g, 'button.ms-back-btn'));
+      await both(g => press(g, '#menu button.green')); await scene('play-wave1');
+      const ink = [await canvasInk(O.page), await canvasInk(A.page)];
+      assert(ink[0].w === ink[1].w && ink[0].h === ink[1].h, 'canvas size differs ' + JSON.stringify(ink));
+      assert(ink[0].ink > 0.02 && Math.abs(ink[0].ink - ink[1].ink) < 0.25 * ink[0].ink + 0.01, 'canvas drawing differs ' + JSON.stringify(ink));
+      // movement with the same keys
+      await both(async g => { await g.page.keyboard.down('KeyD'); await sleep(300); await g.page.keyboard.up('KeyD'); });
+      const xs = [await O.page.evaluate(() => G.player.x), await A.page.evaluate(() => G.player.x)];
+      assert(xs.every(x => x > 680), 'movement differs ' + xs);
+      await both(async g => { await g.page.keyboard.down('KeyA'); await sleep(300); await g.page.keyboard.up('KeyA'); });
+      await both(keyOrTap('#tc-pause', 'Escape'));
+      // Known original bug: its first Esc closes the hidden admin overlay (style.display starts empty), so it
+      // needs a second Esc. The Arena player build has no admin panel and pauses on the first Esc.
+      if (!await O.page.evaluate(() => G.paused)) { await O.page.keyboard.press('Escape'); await sleep(100); }
+      await scene('soft-pause');
+      assert(await O.page.evaluate(() => G.paused) && await A.page.evaluate(() => G.paused), 'pause differs');
+      await both(keyOrTap('#tc-pause', 'Escape'));
+      await both(keyOrTap('#tc-shop', 'KeyF')); await scene('shop-weapons');
+      for (const t of ['upgrades', 'consumables', 'potions', 'food', 'armor', 'defenses', 'farms', 'enchants', 'weapons']) {
+        await both(g => press(g, `.shop-tab[data-tab="${t}"]`)); await scene('shop-' + t);
+      }
+      await both(g => press(g, '#close-shop'));
+      await both(async g => { await g.page.keyboard.press('Tab'); });
+      assert(await O.page.evaluate(() => G.gameSpeed) === 1.5 && await A.page.evaluate(() => G.gameSpeed) === 1.5, 'speed differs');
+      await both(async g => { await g.page.keyboard.press('Escape'); await g.page.keyboard.press('Escape'); });   // back to 1×, unpaused
+      // A full real run in both, then the end screen and the reward
+      await both(async (g, arena) => { await sleep(200); await realRun(g, { arena }); });
+      await scene('game-over');
+      const waves = [await O.page.evaluate(() => G.level), await A.page.evaluate(() => G.level)];
+      for (const [g, w] of [[O, waves[0]], [A, waves[1]]]) {
+        const text = await g.page.locator('#menu').innerText();
+        assert(text.includes('GAME OVER') && text.includes(`Wave ${w}`), 'end screen differs');
+        if (w >= 5) assert(text.includes(`+${w} Tokens earned!`), 'reward text missing');
+      }
+      await both(g => press(g, '#menu button[onclick="openMetaShop()"]'));
+      await both(g => press(g, 'button.ms-tab:has-text("Token Shop")')); await scene('vault-after-run');
+      const tokens = [await O.page.locator('#ms-tk-display').innerText(), await A.page.locator('#ms-tk-display').innerText()];
+      assert(tokens[0] === String(waves[0] >= 5 ? waves[0] : 0) && tokens[1] === String(waves[1] >= 5 ? waves[1] : 0), 'rewards differ: ' + tokens + ' waves ' + waves);
+      await both(g => press(g, 'button.ms-back-btn'));
+      await both(g => press(g, '#menu button.green')); await scene('play-again');
+      assert(O.issues.length === 0, 'original: ' + O.issues.join('; '));
+      assert(A.issues.length === 0, 'arena: ' + A.issues.join('; '));
+      console.log(`      ${scenes.length} scenes matched: ${scenes.join(', ')}`);
+      if (O.unreachable.size) console.log(`      original only: off-screen at ${tag} px (reachable in Arena): ${[...O.unreachable].join(' | ')}`);
+    } finally { await O.ctx.close(); await A.ctx.close(); }
+  }, 400000);
+}
+
+// ── 10. Release checks: arena/ is up to date with index.html; the dev build alone has the admin panel ──
+await test('release: arena/ matches a fresh build of the current index.html', async () => {
+  const fresh = path.join(OUT, 'fresh');
+  execFileSync(process.execPath, [path.join(TOOLS, 'build-arena.mjs'), '--out', fresh], { stdio: 'pipe' });
+  const rel = d => listFiles(d).map(f => path.relative(d, f).split(path.sep).join('/')).sort();
+  const a = rel(ARENA), b = rel(fresh);
+  assert(a.join() === b.join(), 'file lists differ — run node tools/build-arena.mjs');
+  const stale = a.filter(r => !fs.readFileSync(path.join(ARENA, r)).equals(fs.readFileSync(path.join(fresh, r))));
+  assert(stale.length === 0, 'arena/ is stale, rebuild: ' + stale.join(', '));
+});
+await test('release: admin panel only in the dev build (tools/out/arena-dev)', async () => {
+  const dev = path.join(OUT, 'arena-dev');
+  execFileSync(process.execPath, [path.join(TOOLS, 'build-arena.mjs'), '--dev'], { stdio: 'pipe' });
+  const devText = ['index.html', 'game.js'].map(f => fs.readFileSync(path.join(dev, f), 'utf8')).join('');
+  assert(devText.includes('admin-pin-input') && devText.includes('function openAdmin'), 'dev build lost the admin panel');
+  const playerText = ['index.html', 'game.js', 'style.css'].map(f => fs.readFileSync(path.join(ARENA, f), 'utf8')).join('');
+  assert(!/admin|ADMIN_PIN|124578/i.test(playerText), 'admin left in player build');
 });
 
 await browser.close();

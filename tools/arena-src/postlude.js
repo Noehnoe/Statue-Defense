@@ -7,11 +7,11 @@
 const _vaultReady = (async () => {
   let raw = _storeRead(PROGRESS_KEY);
   if (raw && typeof raw.then === 'function') raw = await raw;
-  const parsed = _vaultParse(raw);
-  _vaultCache = parsed || _vaultEmpty();
+  _vaultAdopt(raw);
+  _vaultRecompute();
   const ms = document.getElementById('meta-shop-overlay');
   if (ms && ms.style.display && ms.style.display !== 'none') renderMetaShop();
-})().catch(() => { _vaultCache = _vaultEmpty(); });
+})().catch(() => { _vaultRecompute(); });
 
 // ── Restart in place (instead of reloading the page) ──
 const _menuOriginalHTML = document.getElementById('menu').innerHTML;
@@ -21,9 +21,7 @@ function returnToMainMenu() {
   document.getElementById('shop-panel').style.display = 'none';
   const ms = document.getElementById('meta-shop-overlay');
   if (ms) ms.style.display = 'none';
-  const adm = document.getElementById('admin-overlay');
-  if (adm) adm.style.display = 'none';
-  _adminUnlocked = false;
+  /*@ADMIN_RESET@*/
   _lastCrateResult = null;
   _shopTab = 'weapons';
   _msTab = 'crates';
@@ -183,10 +181,12 @@ globalThis.IUArenaTest = {
   async save() {
     await _vaultReady;
     saveVault(loadVault());
+    await _vaultChain;
     return _vaultSummary();
   },
   async progress() {
     await _vaultReady;
+    await _vaultChain;
     return _vaultSummary();
   },
 };

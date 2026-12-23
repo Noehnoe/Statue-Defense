@@ -27,7 +27,7 @@ async function _doImport(text) {
     const clean = _vaultSanitize(v);
     const ok = await uiConfirm('⚠ This will OVERWRITE your current vault.\n\nEmeralds: ' + clean.emeralds + '\nTokens: ' + clean.tokens + '\n\nContinue?');
     if (!ok) return;
-    saveVault(clean);
+    _vaultReplace(clean);
     returnToMainMenu();
     await uiAlert('✅ Save imported successfully!');
   } catch (e) {

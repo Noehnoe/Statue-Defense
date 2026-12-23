@@ -77,6 +77,8 @@ function _uiDialog(opts) {
       area = document.createElement('textarea');
       area.className = 'iu-dialog-text';
       area.spellcheck = false;
+      area.setAttribute('autocomplete', 'off');
+      area.maxLength = 32768;               // save codes are a few KB
       area.value = opts.textarea.value || '';
       area.readOnly = !!opts.textarea.readonly;
       if (opts.textarea.placeholder) area.placeholder = opts.textarea.placeholder;
