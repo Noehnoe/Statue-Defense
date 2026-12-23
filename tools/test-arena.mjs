@@ -15,6 +15,7 @@ fs.mkdirSync(path.join(OUT, 'demo'), { recursive: true });
 
 const results = [];
 async function test(name, fn, ms = 60000) {
+  if (process.env.ONLY && !name.startsWith('inline') && !name.includes(process.env.ONLY)) return;   // e.g. ONLY=parity node test-arena.mjs
   const t0 = Date.now();
   try {
     await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout ' + ms + ' ms')), ms))]);
@@ -230,9 +231,19 @@ async function realRun(g, { arena = true } = {}) {
   else { await g.page.keyboard.press('Digit2'); await g.page.keyboard.press('Period'); }
   const mode = await g.f.evaluate(() => [G.player.turretMode, G.player.turretWeapon]);
   assert(mode[0] && mode[1] === 'bow', 'turret mode with bow not active: ' + mode);
-  for (let i = 0; i < 11; i++) { if (ui) await press(g, '#tc-speed'); else await g.page.keyboard.press('Tab'); }
-  assert(await g.f.evaluate(() => G.gameSpeed) === 30, 'speed not 30×');
-  await waitFor(() => g.f.evaluate(() => G.phase === 'gameover' || G.phase === 'victory'), 150000, 'the run to end');
+  const speeds = [];
+  for (let i = 0; i < 11; i++) {
+    if (ui) await press(g, '#tc-speed'); else await g.page.keyboard.press('Tab');
+    speeds.push(await g.f.evaluate(() => G.gameSpeed + (G.paused ? 'p' : '') + ':' + G.phase));
+  }
+  assert(await g.f.evaluate(() => G.gameSpeed) === 30, `${arena ? 'arena' : 'original'}: speed not 30× (${speeds.join(' ')})`);
+  // the screen must never become wider than the viewport during the run (banners, between waves)
+  let tooWide = 0;
+  await waitFor(async () => {
+    if (arena && !(await noWidthOverflow(g.f))) tooWide++;
+    return g.f.evaluate(() => G.phase === 'gameover' || G.phase === 'victory');
+  }, 150000, 'the run to end');
+  assert(tooWide === 0, 'page became wider than the screen during the run');
   return g.f.evaluate(() => ({ wave: G.level, phase: G.phase, score: G.score }));
 }
 
@@ -690,7 +701,9 @@ await test('release: arena/ matches a fresh build of the current index.html', as
   const rel = d => listFiles(d).map(f => path.relative(d, f).split(path.sep).join('/')).sort();
   const a = rel(ARENA), b = rel(fresh);
   assert(a.join() === b.join(), 'file lists differ — run node tools/build-arena.mjs');
-  const stale = a.filter(r => !fs.readFileSync(path.join(ARENA, r)).equals(fs.readFileSync(path.join(fresh, r))));
+  // Text files compared without line-ending differences (git may check them out with CRLF on Windows)
+  const norm = (r, buf) => /\.(html|css|js)$/.test(r) ? Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n')) : buf;
+  const stale = a.filter(r => !norm(r, fs.readFileSync(path.join(ARENA, r))).equals(norm(r, fs.readFileSync(path.join(fresh, r)))));
   assert(stale.length === 0, 'arena/ is stale, rebuild: ' + stale.join(', '));
 });
 await test('release: admin panel only in the dev build (tools/out/arena-dev)', async () => {
